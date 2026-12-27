@@ -23,6 +23,29 @@ The HTML is for publishing. To keep editing the project later, use **File → Sa
 
 El HTML es para publicar. Si querés seguir editando después, usá **Archivo → Guardar JSON** y volvé a abrir ese JSON en el editor.
 
+## WebEdiThor Arena
+
+Armé una competencia donde tres agentes de IA recibieron el mismo briefing para VOLT y entregaron tres landings distintas en JSON editable. La Arena usó la [CLI de WebEdiThor](cli/README.md) para validar cada entrega con `check --strict`, auditarla con `audit` y generar con `export` el HTML que se veía en pantalla.
+
+[Ver la ronda completa en YouTube](https://www.youtube.com/watch?v=7h3zCSgOXY4)
+
+![Podio de la ronda 002 de WebEdiThor Arena, con las portadas de Minimalist, Experimental y Cyberpunk](docs/assets/arena/podio-ronda-002.jpg)
+
+| Puesto | Landing | Puntaje | Proyecto editable |
+| --- | --- | ---: | --- |
+| 🥇 | Experimental · Astra | 97/100 | [JSON de Experimental](docs/assets/arena/experimental.json) |
+| 🥈 | Minimalist | 94/100 | [JSON de Minimalist](docs/assets/arena/minimalist.json) |
+| 🥉 | Cyberpunk | 92/100 | [JSON de Cyberpunk](docs/assets/arena/cyberpunk.json) |
+
+Descargá cualquiera de los tres proyectos y abrilo en [WebEdiThor](https://webedithor.m3nt41.com/editor) desde **Archivo → Abrir JSON**.
+
+<details>
+<summary>Ver el JSON de Experimental abierto en WebEdiThor</summary>
+
+![La landing de VOLT de Astra en el lienzo de WebEdiThor, con las capas a la izquierda y las imágenes embebidas a la derecha](docs/assets/arena/astra-en-webedithor.png)
+
+</details>
+
 ## Feedback
 
 If something gets in the way, [open an issue](https://github.com/m3nt41/webedithor/issues/new/choose) and tell me what you were trying to edit, preview, or export. Reports in English or Spanish are welcome.
