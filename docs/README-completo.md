@@ -96,7 +96,7 @@ Then open `dist/editor.html` (on Windows, `abrir-editor.bat` does it for you).
 
 ## 🧰 The CLI (early)
 
-A small companion that **complements** the editor: scaffold a project, audit the result, export, and prepare it for publishing. It has no dependencies and reuses the editor's own exporter, so its output is identical to the **Export HTML** button.
+Use the CLI to scaffold a project, turn an AI plan into editable JSON, check the page, audit it and export HTML. It has no dependencies and uses the same exporter as the editor's **Export HTML** button.
 
 ```bash
 npx webedithor create my-site --template landing
@@ -108,7 +108,7 @@ npx webedithor export page.json -o dist/index.html
 npx webedithor publish page.json --to static        # prepares a folder; uploads nothing
 ```
 
-It is on npm as [`webedithor`](https://www.npmjs.com/package/webedithor) (v0.7.0, early). See [`cli/README.md`](../cli/README.md) for every command, what `audit` checks, and how the editor and the project folder talk to each other (via JSON files, for now).
+The npm package is named [`webedithor`](https://www.npmjs.com/package/webedithor). From v0.8.0, `webedithor plan plan.json -o page.json --strict` converts the AI guide's plan into the JSON that **File › Open JSON** accepts. The [CLI guide](../cli/README.md) covers every command.
 
 ## 🔧 How it works
 
@@ -152,7 +152,7 @@ WebEdiThor started as a personal tool for building heavily animated landing page
 | Advanced motion (drag, carousel, deck, layout animations, 3D) | ✅ Done |
 | Custom cursor, page transitions | 🔜 Planned |
 | Essentials mode with one-click recipes | 🧪 First batch done, more recipes coming |
-| Companion CLI (`create`, `check`, `audit`, `export`, `dev`, `publish`) | 🧪 Early (v0.7.0), on npm: `npx webedithor` ([details](../cli/README.md)) |
+| Companion CLI (`create`, `plan`, `check`, `audit`, `export`, `dev`, `publish`) | 🧪 Early ([details](../cli/README.md)) |
 
 Things you should know before you try it:
 

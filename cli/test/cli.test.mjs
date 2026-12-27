@@ -37,7 +37,8 @@ test('help, version y comandos desconocidos', () => {
   assert.equal(run(['--version']).status, 0);
   const ayuda = run(['--help']);
   assert.equal(ayuda.status, 0);
-  for (const c of ['create', 'dev', 'audit', 'export', 'publish']) assert.match(ayuda.stdout, new RegExp(c));
+  for (const c of ['create', 'dev', 'plan', 'check', 'audit', 'export', 'publish']) assert.match(ayuda.stdout, new RegExp(c));
+  assert.match(run(['plan', '--help']).stdout, /--strict/);
   assert.equal(run(['audit', '--help']).status, 0);
   const mal = run(['no-existe']);
   assert.equal(mal.status, 2);
@@ -84,6 +85,70 @@ test('create --template local y --style: estilo en la página, reserva en el exp
     assert.equal(run(['create', join(d, 'ed'), '--template', 'local', '--style', 'editorial']).status, 0);
     assert.equal(JSON.parse(readFileSync(join(d, 'ed', 'page.json'), 'utf8')).page.content.estilo, 'editorial');
     assert.equal(run(['create', join(d, 'x'), '--style', 'neon']).status, 2);
+  } finally { limpiar(d); }
+});
+
+test('plan: convierte el ejemplo de la guía a JSON editable, validable y exportable', () => {
+  const d = carpeta();
+  try {
+    const ejemplo = fileURLToPath(new URL('../../docs/plan-ejemplo.json', import.meta.url));
+    const p = join(d, 'panaderia', 'page.json');
+    const r = run(['plan', ejemplo, '-o', p, '--strict']);
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(r.stderr, '');
+    const texto = readFileSync(p, 'utf8');
+    const { app, version, page } = JSON.parse(texto);
+    assert.equal(app, 'editor-landings');
+    assert.equal(version, 1);
+    assert.equal(page.content.title, 'Panadería La Hogaza');
+    assert.equal(page.content.estilo, 'calido');
+    assert.equal(page.children.length, JSON.parse(readFileSync(ejemplo, 'utf8')).secciones.length);
+
+    const check = run(['check', p, '--strict']);
+    assert.equal(check.status, 0, check.stdout + check.stderr);
+    const out = join(d, 'index.html');
+    const exported = run(['export', p, '-o', out]);
+    assert.equal(exported.status, 0, exported.stderr);
+    assert.match(readFileSync(out, 'utf8'), /<title>Panadería La Hogaza<\/title>/);
+
+    const repetido = run(['plan', ejemplo, '-o', p]);
+    assert.equal(repetido.status, 1);
+    assert.match(repetido.stderr, /already exists/);
+    assert.equal(readFileSync(p, 'utf8'), texto);
+  } finally { limpiar(d); }
+});
+
+test('plan: acepta planes de chat, separa los avisos y protege la salida en modo estricto', () => {
+  const d = carpeta();
+  try {
+    const f = join(d, 'plan.json');
+    const p = join(d, 'page.json');
+    const plan = { plan: 1, titulo: 'Mi estudio', secciones: [{ bloque: 'hero', variante: 'oscuro', valores: { 3: { texto: 'Hablemos', enlace: '#no-existe' } } }] };
+    writeFileSync(f, 'Aquí tienes el plan:\n```json\n' + JSON.stringify(plan) + '\n```\n');
+
+    const r = run(['plan', f]);
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(JSON.parse(r.stdout).page.content.title, 'Mi estudio');
+    assert.match(r.stderr, /warning: .*#no-existe/);
+
+    const estricto = run(['plan', f, '--out', p, '--strict']);
+    assert.equal(estricto.status, 1);
+    assert.match(estricto.stderr, /warning: .*#no-existe/);
+    assert.equal(estricto.stdout, '');
+    assert.equal(existsSync(p), false);
+
+    writeFileSync(f, '{ "plan": 2, "secciones": [');
+    const roto = run(['plan', f, '-o', p]);
+    assert.equal(roto.status, 1);
+    assert.match(roto.stderr, /^error: /);
+    assert.equal(existsSync(p), false);
+
+    writeFileSync(f, r.stdout);
+    const pagina = run(['plan', f, '-o', p]);
+    assert.equal(pagina.status, 1);
+    assert.match(pagina.stderr, /already page JSON/);
+    assert.equal(existsSync(p), false);
+    assert.equal(run(['plan']).status, 2);
   } finally { limpiar(d); }
 });
 

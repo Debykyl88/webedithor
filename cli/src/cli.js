@@ -10,8 +10,9 @@ import audit from './commands/audit.js';
 import exportCmd from './commands/export.js';
 import publish from './commands/publish.js';
 import check from './commands/check.js';
+import plan from './commands/plan.js';
 
-const COMMANDS = [create, dev, check, audit, exportCmd, publish];
+const COMMANDS = [create, dev, plan, check, audit, exportCmd, publish];
 // package.json queda un nivel por encima tanto de src/cli.js como de dist/cli.js (el bundle publicado). La ruta va en una
 // variable a propósito: así el empaquetador no la trata como un recurso que hay que copiar.
 const RUTA_PACKAGE = '../package.json';
@@ -30,8 +31,8 @@ Options:
   -h, --help       Show help (also: webedithor <command> --help)
   -v, --version    Show the version
 
-The CLI complements the visual editor, it does not replace it: you design in the
-editor (webedithor dev) and use the CLI to check, export and prepare the result.
+Open the editor with webedithor dev, turn an AI plan into editable JSON with
+webedithor plan, or check, audit and export an existing page.
 `;
 }
 

@@ -1,10 +1,8 @@
 # webedithor CLI
 
-A small companion for the [WebEdiThor](../README.md) visual editor. It **complements** the editor, it does not replace it: you design in the editor and use the CLI to check, export and prepare the result.
+A companion for the [WebEdiThor](../README.md) visual editor and for agents and scripts that work with its editable JSON. The package is named [`webedithor`](https://www.npmjs.com/package/webedithor) on npm.
 
-> **Status: early (v0.7.0), published on npm as [`webedithor`](https://www.npmjs.com/package/webedithor).** Expect rough edges; see [Pending](#pending).
-
-No runtime dependencies: just Node.js 20.19+. The package bundles the editor's own exporter, validator and blocks (and the compiled editor, in English and Spanish, for `dev`), so what the CLI exports is identical to the editor's **Export HTML** button.
+No runtime dependencies: just Node.js 20.19+. The package bundles the editor's plan importer, validator, blocks and exporter, along with the compiled editor in English and Spanish for `dev`.
 
 ## Try it
 
@@ -34,12 +32,26 @@ node cli/bin/webedithor.js create my-site --template landing
 |---|---|
 | `create <folder> [--template minimal\|landing\|local] [--style editorial\|calido]` | Creates a project folder with a `page.json` built from the editor's own blocks, a short README and a `.gitignore`. Refuses to touch a folder that already has files. `--list` shows the templates. |
 | `dev [--port 5180] [--open]` | Serves the compiled editor (bundled in the package) at `http://127.0.0.1:<port>`. Serves that one file and nothing else. |
+| `plan <plan.json> [-o page.json] [--strict]` | Converts an AI plan to editable JSON using the editor's importer. Available from v0.8.0. See [From an AI plan to HTML](#from-an-ai-plan-to-html). |
 | `check <page.json> [--json] [--strict]` | Validates a page JSON written by hand or by an AI: says what the editor would silently drop, where (`page.children[1].animation.tresd.effect`) and what is valid instead. Uses the editor's own validator. Exit code 1 on errors (or warnings with `--strict`). Messages are in Spanish, like the AI guide. Format reference: [`docs/referencia-json.md`](../docs/referencia-json.md). |
 | `audit <page.json> [--json] [--strict] [--check-external]` | Accessibility, links, heavy assets and basic SEO. Exit code 1 on errors (or on warnings with `--strict`), so it works in CI. |
-| `export <page.json> [-o out.html]` | Writes the single static `.html`. Same bytes as the editor's export button. |
+| `export <page.json> [-o out.html]` | Writes a single static `.html` using the editor's exporter. |
 | `publish <page.json> [--to static\|github-pages] [--out site]` | Prepares a folder ready to upload. **It does not upload anything**: no network, no tokens. `--list` shows the targets. |
 
 Every command supports `--help`.
+
+### From an AI plan to HTML
+
+Save a plan from the [AI guide](../docs/guia-ia.md) as `plan.json`. The command uses the same importer as **Paste plan or JSON** and accepts the current plan 2 format and legacy plan 1.
+
+```bash
+webedithor plan plan.json -o page.json --strict
+webedithor check page.json --strict
+webedithor audit page.json
+webedithor export page.json -o index.html
+```
+
+Open `page.json` with **File › Open JSON** to edit it visually. With no `-o`, `plan` prints only the page JSON to standard output. `-o` creates a new file to protect existing editable pages. Warnings, including unresolved links to page sections, go to standard error. With `--strict`, a warning exits with code 1 before writing a page.
 
 ### What `audit` checks
 
@@ -78,7 +90,7 @@ cd cli
 npm test
 ```
 
-They run the real CLI in temporary folders (13 tests, no dependencies, no browser needed).
+They run the real CLI in temporary folders without dependencies or a browser.
 
 ## Releasing (maintainers)
 
