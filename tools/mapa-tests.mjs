@@ -62,6 +62,8 @@ export const MAPA = {
   'src/ui/fields.js': ['lienzo-quieto', 'controles', 'inspector', 'inspector-niveles', 'inspector-inventario', 'inspector-acordeon', 'inspector-page-plano', 'inspector-page-espaciado'],
   'src/ui/inspector.js': ['contexto', 'reparto', 'este-bloque', 'bloque', 'historias', 'mover', 'cruceta', 'arreglos-auditoria', 'tareas-basicas', 'escena-paso', 'imagen-elemento', 'seo-pagina', 'controles', 'inspector', 'inspector-niveles', 'inspector-inventario', 'inspector-acordeon', 'inspector-page-plano', 'inspector-page-espaciado', 'estilos-pagina', 'marquesina-ui', 'rebote-inspector', 'sliders-arrastre', 'undo-sliders', 'copiar-efectos', 'panel-animacion'],
   'src/ui/tiradores.js': ['tiradores', 'tiradores-interruptor', 'rebote-inspector'],
+  'src/ui/gestos-lienzo.js': ['tiradores', 'tiradores-interruptor', 'mover', 'cruceta', 'editor-file'],
+  'src/styles/gestos-lienzo.css': ['tiradores', 'tiradores-interruptor', 'mover'],
   'src/ui/tiradores-pref.js': ['tiradores-interruptor'],
   // Modo Esencial / Completo: qué se ofrece en el inspector y en Archivo
   // Contexto del inspector (P1, 2026-12-04): qué grupos se ofrecen según lo que ES la pieza

@@ -1,0 +1,21 @@
+.tir-alto {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  white-space: nowrap;
+  padding: 2px 8px;
+  border: 1px solid white;
+  border-radius: 6px;
+  font: 600 11px/16px system-ui, sans-serif;
+  color: #071829;
+  background: var(--seleccion);
+  box-shadow: 0 1px 5px #0005;
+  cursor: ns-resize;
+}
+.tir-alto::before { content: "↕ "; }
+.tir-alto:hover { filter: brightness(1.15); }
+#preview .stage [data-type="button"].sel.movible:not([contenteditable]) { cursor: grab; }
+#preview .stage [data-type="button"].sel.movible:active { cursor: grabbing; }
+#preview .stage .destino-intercambio { outline: 3px dashed var(--seleccion); outline-offset: 2px; }

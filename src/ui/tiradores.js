@@ -15,6 +15,7 @@ import { getState, subscribe, setEstilosGesto } from '../core/store.js';
 import { effectiveStyles } from '../render/renderer.js';
 import { findNode } from '../core/tree.js';
 import { tiradoresEncendidos, alCambiarTiradores } from './tiradores-pref.js';
+import { iniciarGestos } from './gestos-lienzo.js';
 import { LADOS, tokensEfectivos, componer, largas, ladosAfectados, ajustarValor, aplicarValor, nombreLado, anchoConMargen } from './espaciado.js';
 
 const CONTENEDORES = ['section', 'container'];
@@ -32,7 +33,9 @@ export function initTiradores(host, stage) {
   const manijas = [0, 1, 2, 3].map((i) => crear('div', 'tir-h', { 'data-lado': nombreLado(i), title: tr('tiradores.ayuda') }));
   const etiquetas = [0, 1, 2, 3].map((i) => crear('div', 'tir-et', { 'data-lado': nombreLado(i) }));
   const boton = crear('button', 'tir-modo', { type: 'button' });
-  const partes = [...sombras, ...manijas, ...etiquetas, boton];
+  const alto = crear('div', 'tir-alto', { title: tr('tiradores.altoAyuda') });
+  alto.textContent = tr('tiradores.alto');
+  const partes = [...sombras, ...manijas, ...etiquetas, boton, alto];
   sombras.forEach((s) => (s.hidden = true));
   etiquetas.forEach((e) => (e.hidden = true));
 
@@ -72,11 +75,16 @@ export function initTiradores(host, stage) {
   /** Coloca sombras y tiradores. `valores` (opcional) = valores en vivo del arrastre; si no, los medidos. */
   function colocar() {
     pendiente = 0;
+    stage.querySelector('.movible')?.classList.remove('movible');
     if (!tiradoresEncendidos()) { if (capa.childNodes.length) capa.replaceChildren(); capa.hidden = true; return; }
     if (!capa.childNodes.length) capa.append(...partes);
     const n = nodoActual();
     const el = n && elDe(n.id);
     if (!n || !el || editandoTexto()) { capa.hidden = true; return; }
+    if (n.type === 'button') {
+      const padre = getComputedStyle(el.parentElement);
+      if (padre.display.includes('flex') && ['row', 'column'].includes(padre.flexDirection)) el.classList.add('movible');
+    }
     const prop = modoDe(n);
     const m = medir(el, prop);
     if (!m.w && !m.h) { capa.hidden = true; return; }
@@ -108,6 +116,11 @@ export function initTiradores(host, stage) {
 
     // Tirador: en el borde interior de la banda (padding) o en el borde exterior (margin), centrado en el lado.
     const cx = X + W / 2, cy = Y + H / 2;
+    alto.hidden = n.type !== 'section' || !!n.animation?.scene;
+    if (!alto.hidden) {
+      alto.style.left = `${cx}px`;
+      alto.style.top = `${Y + H}px`;
+    }
     const largo = (len) => Math.max(14, Math.min(40, len * 0.5));
     // Elemento chico: el tirador sale fuera del borde (más allá del margen/padding) con un pequeño desplazamiento.
     const chico = W < MIN_W || H < MIN_H;
@@ -119,6 +132,8 @@ export function initTiradores(host, stage) {
       { x: (dentro && !chico ? X + bl + l : X - (dentro ? 0 : l) - sep), y: cy, h: false, len: largo(H) },
     ];
     capa.classList.toggle('chico', chico);
+    // Separar el control de espaciado del de altura incluso cuando el relleno es cero.
+    if (!alto.hidden && Math.abs(pos[2].y - Y - H) < 22) pos[2].x += Math.min(74, W / 3);
     pos.forEach((p, i) => {
       const mz = manijas[i];
       mz.classList.toggle('horiz', p.h);
@@ -149,6 +164,8 @@ export function initTiradores(host, stage) {
   }
 
   function programar() { if (!pendiente) pendiente = requestAnimationFrame(colocar); }
+
+  iniciarGestos(stage, alto, nodoActual, colocar);
 
   // ---- Arrastre ----
   manijas.forEach((mz, lado) => {

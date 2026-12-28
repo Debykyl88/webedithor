@@ -100,6 +100,14 @@ Then open `dist/editor.html` (on Windows, `abrir-editor.bat` does it for you).
 
 **Exporting:** use the export button in the toolbar to download your page as a single `.html`.
 
+### Resizing sections and moving buttons
+
+With handles enabled (**T**), select a section and drag the blue **Height** grip on its bottom edge. Drag down to grow or up to shrink. Hold **Ctrl** to snap to 8 px. The four spacing handles still edit padding or margins. The old scroll scene controls its own height.
+
+Select a button in a flex layout, then drag it with the mouse. In a column, drag sideways to align it or vertically to adjust the space above it. In a row, drag vertically to align it when there is room. Drop it on a highlighted neighboring button to swap their order on both desktop and mobile. Double-click still edits the label.
+
+**Esc** cancels a new drag. Release to save it as one undo step.
+
 ### Drag and drop files
 
 Drop one local file at a time. The existing file pickers remain available.

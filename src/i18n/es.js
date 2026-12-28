@@ -263,6 +263,8 @@ export default {
   "efectos.sinHermanos": "Este elemento no tiene hermanos del mismo tipo.",
   "tiradores.ayuda": "Arrastra · Shift = lado opuesto · Alt = 4 lados · Ctrl = múltiplos de 8",
   "tiradores.margen": "Margen",
+  "tiradores.alto": "Alto",
+  "tiradores.altoAyuda": "Arrastra para ajustar la altura · Ctrl ajusta a 8 px · Esc cancela",
   "insp.contenido": "Contenido",
   "insp.estilo": "Estilo",
   "insp.movimiento": "Animación",

@@ -59,7 +59,8 @@ try {
   const manija = (lado) => d.findElement(By.css(`#preview .tir-h[data-lado="${lado}"]`));
   /** Arrastra un tirador (dx, dy en px de pantalla), con teclas opcionales y pasos intermedios con pausa opcional. */
   const arrastrar = async (lado, dx, dy, { teclas = [], pasos = 1, pausa = 0 } = {}) => {
-    const m = await manija(lado);
+    const m = lado === 'alto' ? await d.findElement(By.css('.tir-alto'))
+      : lado === 'boton' ? await d.findElement(By.css('#preview [data-type=button]')) : await manija(lado);
     const a = d.actions({ async: true });
     for (const t of teclas) a.keyDown(t);
     a.synchronize(); // sin esto Selenium mete el keyUp en un paso temprano y la tecla ya no está al arrastrar
@@ -165,7 +166,43 @@ try {
   const sm = (await nodo('Sec')).styles;
   v(!!sm.mobile.padding && px(sm.mobile.padding)[0] === px(baseAntes)[0] + 14, 'móvil: el arrastre escribe styles.mobile.padding (' + sm.mobile.padding + ')');
   igual(sm.base.padding, baseAntes, 'móvil: styles.base queda intacto');
+  const altoReal = () => d.executeScript("return document.querySelector('#preview section').offsetHeight");
+  const h0 = await altoReal();
+  await arrastrar('alto', 0, 24, { pasos: 3 });
+  igual(await altoReal(), h0 + 24, 'Alto: bajar 24 aumenta la sección en 24');
+  igual((await nodo('Sec')).styles.base.padding, baseAntes, 'Alto móvil no cambia el escritorio');
+  await d.findElement(By.id('btn-undo')).click(); await esperar(200);
+  igual(await altoReal(), h0, 'Alto se deshace en un solo paso');
   await d.findElement(By.css('#vista-desktop')).click(); await esperar(300);
+
+  // Sección con altura adaptable y botón con espacio dentro de una columna flex.
+  const prueba = n('page', { children: [n('section', { name: 'Portada', styles: {
+    minHeight: '50vh', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', padding: '40px',
+  }, children: [n('button', { name: 'Accion', content: { text: 'Ver más', href: '#' }, styles: { padding: '14px 22px' } })] })] });
+  await d.executeScript(`localStorage.setItem('${LS}', arguments[0])`, JSON.stringify(prueba));
+  await d.get(url); await esperar(600);
+  await seleccionar('Portada');
+  const inicial = await altoReal();
+  await arrastrar('alto', 0, -24);
+  igual(await altoReal(), inicial - 24, 'Alto: subir 24 reduce la portada en 24');
+  igual((await nodo('Portada')).styles.base.minHeight, 'calc(50vh - 24px)', 'la portada conserva vh');
+  await seleccionar('Accion');
+  await arrastrar('boton', 0, 32);
+  igual(px((await nodo('Accion')).styles.base.margin)[0], 32, 'arrastrar un botón abajo lo baja');
+  await arrastrar('boton', 320, 0);
+  igual(lados((await nodo('Accion')).styles.base.margin)[3], 'auto', 'arrastrar el botón al centro lo alinea sin posición absoluta');
+
+  const fila = prueba.children[0];
+  fila.styles.base.flexDirection = 'row';
+  fila.children.push(n('button', { name: 'Segundo', content: { text: 'Otro', href: '#' }, styles: { padding: '14px 22px' } }));
+  await d.executeScript(`localStorage.setItem('${LS}', arguments[0])`, JSON.stringify(prueba));
+  await d.get(url); await esperar(600);
+  await seleccionar('Accion');
+  const [uno, dos] = await d.findElements(By.css('#preview [data-type=button]'));
+  await d.actions({ async: true }).move({ origin: uno }).press().move({ origin: dos, duration: 150 }).release().perform();
+  igual((await guardada()).children[0].children[0].name, 'Segundo', 'en una fila intercambia dos botones vecinos');
+  await d.findElement(By.id('btn-undo')).click();
+  igual((await guardada()).children[0].children[0].name, 'Accion', 'deshacer recupera el orden original');
 
   // -- Export y Vista previa no llevan tiradores --
   const html = exportHTML(await guardada());

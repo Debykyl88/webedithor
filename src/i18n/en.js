@@ -261,6 +261,8 @@ export default {
   "efectos.sinHermanos": "This element has no siblings of the same type.",
   "tiradores.ayuda": "Drag · Shift = opposite side · Alt = 4 sides · Ctrl = multiples of 8",
   "tiradores.margen": "Margin",
+  "tiradores.alto": "Height",
+  "tiradores.altoAyuda": "Drag to resize · Ctrl snaps to 8 px · Esc cancels",
   "insp.contenido": "Content",
   "insp.estilo": "Style",
   "insp.movimiento": "Animation",
