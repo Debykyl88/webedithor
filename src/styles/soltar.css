@@ -1,0 +1,19 @@
+.aviso-soltar {
+  position: fixed;
+  z-index: 2100;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: var(--panel);
+  color: var(--acento-claro);
+  border: 1px dashed var(--acento);
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 13px;
+  box-shadow: 0 6px 24px #0006;
+}
+#preview img.destino-soltar, #inspector .img-pick.destino-soltar {
+  outline: 3px dashed var(--acento) !important;
+  outline-offset: -3px !important;
+}

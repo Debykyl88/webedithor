@@ -100,6 +100,14 @@ Then open `dist/editor.html` (on Windows, `abrir-editor.bat` does it for you).
 
 **Exporting:** use the export button in the toolbar to download your page as a single `.html`.
 
+### Drag and drop files
+
+Drop one local file at a time. The existing file pickers remain available.
+
+- Drop a page JSON onto the editor or the opening template gallery to open it. Undo restores your previous page.
+- Drop an HTML or HTM file onto the editor to review matching entrance animations before applying them.
+- Drop an image directly onto a photo in the canvas to replace it. In the inspector, drop it onto the image or background picker. The highlighted target shows what will change.
+
 ### Import entrance animations from HTML
 
 Open a page in the editor, then choose **File → Import animations from HTML…**. Select a local HTML file and review the match count before applying. The editor reads the markup without running its scripts. It adds entrance effects to matching headings, paragraphs and buttons on the current page. It leaves the layout and existing animations intact. Undo reverses the whole import in one step.

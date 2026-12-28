@@ -66,6 +66,51 @@ try {
     document.getElementById('btn-guardar').click();
     __blobs.at(-1).text().then(text=>cb(JSON.parse(text).page.children[0].children.map(n=>n.animation?.appear?.effect??null)));`);
   assert.deepEqual(vuelta,[null,'up',null,null,null]);
+  // Arrastrar desde el sistema usa las mismas entradas que los selectores de archivo.
+  const soltar = async (selector, nombre, tipo, contenido, cantidad = 1) => {
+    const r = await d.executeScript(`
+      const [selector, nombre, tipo, contenido, cantidad] = arguments;
+      const el = document.querySelector(selector), dt = new DataTransfer();
+      if (!nombre) dt.setData('text/plain','mover');
+      else for (let i = 0; i < cantidad; i++) dt.items.add(new File([contenido],nombre,{type:tipo}));
+      const evento = type => el.dispatchEvent(new DragEvent(type,{bubbles:true,cancelable:true,dataTransfer:dt}));
+      const libre = evento('dragover'), marcado = !!document.querySelector('.destino-soltar');
+      const navega = evento('drop');
+      return [libre,navega,marcado,!!document.querySelector('.aviso-soltar,.destino-soltar')];
+    `, selector, nombre, tipo, contenido, cantidad);
+    assert.deepEqual(r, [!nombre, !nombre, tipo.startsWith('image/'), false], selector);
+    await esperar(250);
+  };
+  const leer = () => d.executeAsyncScript(`
+    const cb = arguments[arguments.length-1];
+    document.querySelector('#btn-guardar').click();
+    __blobs.at(-1).text().then(s=>cb(JSON.parse(s).page));
+  `);
+  const json = JSON.stringify({ type:'page', children:[{ id:'sec', type:'section', children:[
+    { id:'txt', type:'text', content:{ text:'Hola' } }, { id:'foto', type:'image' }
+  ] }] });
+  await soltar('#preview', '', 'text/plain', '');
+  await soltar('#preview', 'pagina.json', 'application/json', json, 2);
+  await soltar('#preview', 'pagina.txt', 'text/plain', json);
+  assert.equal((await leer()).children[0].children.length, 5, 'ignora texto, lotes y extensiones no admitidas');
+  await soltar('#preview', 'pagina.JSON', '', json);
+  assert.equal((await leer()).children[0].id, 'sec');
+  await soltar('#preview', 'anim.htm', 'text/html', '<p data-aos="fade-up">Hola</p>');
+  assert.equal((await leer()).children[0].children[0].animation.appear.effect, 'up');
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><circle r="12"/></svg>';
+  await soltar('#preview img[data-id="foto"]', 'foto.svg', 'image/svg+xml', svg);
+  const foto = async () => (await leer()).children[0].children[1].content.src;
+  const primera = await foto();
+  assert.match(primera, /^data:image\/svg\+xml/);
+  await d.findElement(By.id('btn-undo')).click();
+  assert.ok(!await foto(), 'deshacer restaura la imagen vacía');
+  await d.findElement(By.id('btn-redo')).click();
+  assert.equal(await foto(), primera);
+  await soltar('#inspector [data-file]', 'otra.svg', 'image/svg+xml', svg.replace('12','18'));
+  assert.notEqual(await foto(), primera);
+  await d.executeScript(`document.querySelector('#preview [data-id="sec"]').dispatchEvent(new MouseEvent('click',{bubbles:true}))`);
+  await soltar('#inspector [data-fondo-file]', 'fondo.svg', 'image/svg+xml', svg);
+  assert.match((await leer()).children[0].styles.base.fondoImagen, /^data:image\//);
   const errs = await d.executeScript('return __err');
   assert.deepEqual(errs, [], 'errores en la página: ' + errs.join(' | '));
   console.log(`OK desde file://: bloque agregado (${antes}->${despues} capas), localStorage ${guardado} caracteres, export ${html.length} bytes, sin errores`);

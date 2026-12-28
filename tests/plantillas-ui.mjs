@@ -34,7 +34,7 @@ try {
   const ids = await js(`return [...document.querySelectorAll('#gal-fabrica .gal-tarjeta')].map((t) => t.dataset.plantilla)`);
   comprueba(JSON.stringify(ids) === JSON.stringify(['cafeteria', 'barberia', 'yoga', 'agencia']), `se conservan las cuatro clásicas: ${ids}`);
   const nuevas = await js(`return [...document.querySelectorAll('#gal-coleccion .gal-tarjeta')].map((t) => t.dataset.plantilla)`);
-  const colecciones = ['barva', 'navaja', 'respira', 'trazo', 'bruma', 'umbral', 'pulso', 'margen'];
+  const colecciones = ['barva', 'navaja', 'respira', 'trazo', 'bruma', 'umbral', 'pulso', 'margen', 'candela'];
   comprueba(JSON.stringify(nuevas) === JSON.stringify(colecciones), `se muestran primero las colecciones: ${nuevas}`);
   comprueba(await d.findElement(By.id('gal-blanco')).isDisplayed(), 'empezar en blanco sigue a mano');
   comprueba(await js(`return document.querySelectorAll('#gal-coleccion .gal-mini').length`) === colecciones.length, 'cada colección con su miniatura');

@@ -4,6 +4,7 @@
 
 import { t as tr, idioma, IDIOMAS, NOMBRES, guardarIdioma } from '../i18n/index.js';
 import { entradasHTML } from '../core/entradas-html.js';
+import { initSoltar } from './soltar.js';
 import { walk } from '../core/tree.js';
 import { mutate, getState, subscribe, undo, redo, puedeDeshacer, puedeRehacer, setViewMode, replacePage, select } from '../core/store.js';
 import { abrirGaleria, guardarComoPlantilla } from './galeria.js';
@@ -108,6 +109,7 @@ export function initToolbar(host) {
     descargar(`${nombreArchivo(page)}.json`, JSON.stringify(datos, null, 2), 'application/json');
   });
 
+  initSoltar();
   $('#btn-abrir').addEventListener('click', () => $('#archivo-json').click());
   $('#archivo-json').addEventListener('change', async (e) => {
     const archivo = e.target.files[0];
@@ -116,6 +118,7 @@ export function initToolbar(host) {
     try {
       const datos = JSON.parse(await archivo.text());
       const quitados = replacePage(datos.page ?? datos); // acepta el formato con envoltorio o la página sola
+      document.querySelector('#galeria[open]')?.close();
       if (quitados > 0) toast(avisoQuitados(quitados), true, 9000); // largo: es un aviso de seguridad
     } catch (err) {
       alert(tr('barra.errorAbrir', { error: err.message }));

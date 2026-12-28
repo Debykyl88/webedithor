@@ -99,10 +99,29 @@ try {
   const cuenta = +(/quitaron (\d+) valores/.exec(toast)?.[1] ?? NaN);
   v(cuenta === QUITADOS, `aviso con la cuenta exacta: "${toast}" (esperado ${QUITADOS})`);
 
+  // Repetir con el mismo archivo desde el lienzo. Partir de cero para no confundir
+  // el resultado del selector con el de soltar. El resto de la prueba usa este último.
+  const delSelector = await js("return localStorage.getItem('editor-landings:pagina')");
+  await js('localStorage.clear()');
+  await d.get(url); await esperar(600);
+  const aceptado = await js(`
+    const dt = new DataTransfer();
+    dt.items.add(new File([arguments[0]], 'pagina.json', { type: 'application/json' }));
+    return !document.querySelector('#preview').dispatchEvent(new DragEvent('drop', {
+      dataTransfer: dt, bubbles: true, cancelable: true
+    }));
+  `, readFileSync(archivoJson, 'utf8'));
+  await esperar(900);
+  v(aceptado && await js('return typeof window.__xss === "undefined" && !document.querySelector("[onerror]")'), 'soltar JSON: el editor intercepta el archivo y no ejecuta contenido');
+  v(await js('return document.getElementById("toast-ia")?.textContent') === toast, 'soltar JSON: mismo aviso que al abrir');
+
   // --- El resto de la página se conserva (autoguardado en localStorage) ---
   await esperar(700);
   const guardado = await js(`return localStorage.getItem('editor-landings:pagina')`);
   const pg = JSON.parse(guardado);
+  // Los ids no válidos se regeneran aleatoriamente en cada importación.
+  const sinIds = (texto) => JSON.parse(texto, (k, valor) => k === 'id' ? undefined : valor);
+  assert.deepEqual(sinIds(guardado), sinIds(delSelector), 'mismo saneado al soltar y al abrir');
   let nGuardados = 0; walk(pg, () => nGuardados++);
   v(nGuardados === nNodos, `se conservan los ${nNodos} nodos (${nGuardados})`);
   const hallar = (id) => { let r = null; walk(pg, (n) => { if (n.id === id) r = n; }); return r; };

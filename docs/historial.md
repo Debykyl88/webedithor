@@ -554,3 +554,28 @@ El HTML decide al abrirse en el navegador del visitante. En Automático con hist
 **Verificación.** En la vista previa de Café Barva se comprobó la secuencia Automático → Nativo → Suave → Automático en Firefox y Chrome. En Chrome también se probaron la emulación táctil y la preferencia de movimiento reducido. Las 15 pruebas de la CLI pasaron.
 
 `npm run test:todo` completó los 83 grupos en 2049 s. Pasaron 82, sin omisiones. En `filtro`, la comprobación «E viaja (no salta)» falló al medir la posición de una tarjeta dos fotogramas después del clic. Al terminar la suite, `node tests/filtro.mjs` pasó las 43 comprobaciones con el mismo build y sin cambiar código ni pruebas. No se confirmó la causa del fallo ni se repitió la suite completa.
+
+## 2026-12-28 — Arrastrar archivos al editor
+
+Los botones de selección de archivos siguen disponibles. Al arrastrar un archivo aparece una indicación temporal y, para las fotos, se marca el destino. Se procesa un archivo local por vez con los mismos controles de apertura, validación e historial que usa el selector.
+
+- **JSON de página.** Se puede soltar en el editor o en la galería inicial. La galería se cierra tras abrir una página válida. Deshacer vuelve a la página anterior.
+- **HTML o HTM.** Se buscan entradas de animación para los textos de la página abierta. Se conserva el resumen y la confirmación antes de aplicar cambios.
+- **Imagen.** Se sustituye una foto al soltar el archivo sobre ella en el lienzo o en el control de imagen del inspector. Para cambiar un fondo, se suelta en el control de fondo. Se conserva el tratamiento de imágenes del editor, incluida la reducción de peso. El historial agrupa cambios rápidos sobre el mismo campo durante un segundo.
+
+El arrastre interno para mover capas sigue usando texto. Los lotes, formatos no admitidos e imágenes fuera de su destino se rechazan sin abrir el archivo en el navegador. En otros diálogos el arrastre de archivos queda desactivado.
+
+**Prueba manual.** Soltá [demo-cafe.json](demo-cafe.json) en el editor y luego [ejemplo-entradas.html](ejemplo-entradas.html). Deberías ver cinco entradas detectadas y tres coincidencias. Probá cancelar, cambiar una foto, deshacer y rehacer. Para probar el fondo, seleccioná una sección y soltá una imagen en su control de fondo. Los botones originales permiten repetir el recorrido.
+
+**Comprobaciones en Chrome.** Se probaron archivos locales JSON, HTML y PNG en el editor de doble clic. En la compilación de la demo se probaron también los controles del inspector, la galería y los avisos en español e inglés.
+La compilación y los 20 grupos seleccionados con `npm run test:cambios` pasaron en 655,1 s sin fallos ni omisiones. Se amplió `tests/editor-file.mjs` en Firefox para cubrir los tres tipos de archivo, el fondo, el historial y los descartes.
+
+## 2026-12-28 — Revisión de Abrir JSON y plantilla Candela
+
+Se amplió `tests/xss-import.mjs` para comparar «Abrir JSON» con soltar el mismo archivo de prueba sobre el lienzo tras limpiar el estado del navegador de prueba. Ambas rutas pasan por `replacePage` y `normalizePage`. En Firefox descartaron los mismos 15 valores, dieron el mismo aviso y guardaron el mismo contenido salvo los identificadores regenerados. La prueba continuó con la página arrastrada y comprobó el editor, el HTML exportado y la vista previa aislada. No hubo ejecución de los scripts de la muestra. El mapa de pruebas incorpora esta comprobación al modificar `soltar.js`.
+
+**Alcance.** Esta revisión comprueba las defensas de importación frente a los casos del repositorio. Una página puede incluir imágenes remotas permitidas que el navegador solicitará al mostrarla. El lector de archivos abre el JSON completo en memoria y no se probaron cargas extremas.
+
+**Galería.** Se añadió «Candela · Salsas picantes» a la colección, inmediatamente después de Margen (orden 55). La versión española conserva la página de [landing-candela.json](landing-candela.json). La inglesa traduce textos, etiquetas de capas, descripciones de imágenes y anclas. Se actualizó el paquete con `npm run gen:plantillas -- --solo-empaquetar`. La galería tiene nueve diseños de colección y cuatro clásicos.
+
+**Verificación.** Pasaron los cinco grupos de esta revisión (validar, xss-import, plantillas, plantillas-ui y editor-file). En Chrome se eligió la plantilla desde la galería en español e inglés y se revisaron ambas exportaciones a 1366 y 360 px, sin desbordamiento horizontal. La CLI aceptó ambos JSON sin descartes. La auditoría mantuvo los cinco avisos de contraste y la nota sobre la imagen para compartir de la página original, sin errores.
