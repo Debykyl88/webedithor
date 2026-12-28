@@ -29,6 +29,8 @@ Armé una competencia donde tres agentes de IA recibieron el mismo briefing para
 
 [Ver la ronda completa en YouTube](https://www.youtube.com/watch?v=7h3zCSgOXY4)
 
+[Descubre WebEdiThor ARENA](https://github.com/m3nt41/Arena-WebEdiThor-competition)
+
 ![Podio de la ronda 002 de WebEdiThor Arena, con las portadas de Minimalist, Experimental y Cyberpunk](docs/assets/arena/podio-ronda-002.jpg)
 
 | Puesto | Landing | Puntaje | Proyecto editable |
