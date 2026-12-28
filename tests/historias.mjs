@@ -45,6 +45,10 @@ t('scroll suave: solo con una historia (Automático); smoothScroll false lo apag
   assert.equal(paginaUsaScrollSuave(sin), false);
   const con = { ...createPage(), children: [createBlock('scene', 'apiladas')] };
   assert.ok(paginaUsaHistoria(con) && paginaUsaScrollSuave(con));
+  const guardia = "navigator.userAgent.includes('Firefox/')";
+  assert.ok(exportHTML(con).includes(guardia), 'Automático decide en el navegador del visitante');
+  con.content.smoothScroll = true;
+  assert.ok(exportHTML(con).includes('new Lenis') && !exportHTML(con).includes(guardia), 'Suave no filtra por navegador');
   con.content.smoothScroll = false;
   assert.equal(paginaUsaScrollSuave(con), false);
   assert.ok(exportHTML(normalizePage(JSON.parse(JSON.stringify({ ...con, content: { ...con.content, smoothScroll: undefined } })))).includes('new Lenis'), 'automático: sí viaja');
@@ -123,6 +127,25 @@ try {
   assert.ok(e.destapa.arriba.every((x) => x === 0), 'los pasos quedan pegados arriba');
   writeFileSync('tests/out/historias-escritorio-destapa.png', await d.takeScreenshot(), 'base64');
   ok++; console.log('OK   Firefox 1280: se apilan, foto fija con el paso del centro y destape al ritmo del scroll');
+
+  // El observador se registra después del de la historia. En cada avance, el recorte
+  // debe corresponder al scroll real de ESE cuadro, incluso si el navegador se salta alguno.
+  const seguimiento = await d.executeAsyncScript(`
+    const fin = arguments[arguments.length - 1], l = window.__lenis;
+    const c = document.querySelector('[data-hs^="destapa"]'), paso = c.children[2];
+    const tramo = (c.offsetHeight - innerHeight) / (c.children.length - 1);
+    const inicio = c.getBoundingClientRect().top + scrollY + tramo;
+    l.scrollTo(inicio + 0.15 * tramo, { immediate: true });
+    let muestras = 0, error = 0;
+    const quitar = l.on('scroll', () => {
+      const recorte = parseFloat(getComputedStyle(paso).clipPath.slice(6));
+      error = Math.max(error, Math.abs(recorte - 100 * (1 - (scrollY - inicio) / tramo)));
+      muestras++;
+    });
+    l.scrollTo(inicio + 0.85 * tramo, { onComplete() { quitar(); fin({ muestras, error }); } });
+  `);
+  assert.ok(seguimiento.muestras > 1 && seguimiento.error < 0.2, JSON.stringify(seguimiento));
+  ok++; console.log('OK   Destapa sigue a Lenis en el mismo cuadro');
 
   // Dentro de un iframe aislado como la Vista previa (sandbox="allow-scripts", srcdoc): manda el paso del CENTRO, no el que
   // asoma por abajo (con IntersectionObserver + rootMargin fallaba: el navegador ignora el rootMargin ahí; m3nt41, 2026-12-04)

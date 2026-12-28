@@ -43,6 +43,7 @@ export const MAPA = {
   'src/blocks/navbar.js': ['funciones', 'menu-movil', 'menu-scroll', 'tema', 'plan-ia', 'plan-ia-ui'],
 
   // ---- Marquesina (ticker) ----
+  'src/core/entradas-html.js': ['editor-file'],
   'src/core/marquesina.js': ['funciones', 'marquesina', 'marquesina-ui'],
   'src/blocks/faq.js': ['funciones', 'acordeon', 'tema', 'plan-ia', 'plan-ia-ui', 'validar', 'xss-import'],
   'src/blocks/tabs.js': ['funciones', 'pestanas', 'tema', 'plan-ia', 'plan-ia-ui', 'validar', 'xss-import'],

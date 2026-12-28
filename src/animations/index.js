@@ -31,7 +31,7 @@ export { usaCarrusel, paginaUsaCarrusel, atributoCarrusel, htmlCarrusel, scriptC
 export { SCRIPT_ARRASTRE } from './arrastre.js';
 export { atributoArrastre, usaArrastre, chocaArrastre } from './drag.js';
 export { motorScroll, SCRIPT_SCROLLMOTOR } from './scrollmotor.js';
-export { SCRIPT_SCROLLSUAVE, paginaUsaScrollSuave } from './scrollsuave.js';
+export { scriptScrollSuave } from './scrollsuave.js';
 import { cssEstados } from './estados.js';
 import { KEYFRAMES, cargaInmediata, declaracionesSombra } from './base.js';
 

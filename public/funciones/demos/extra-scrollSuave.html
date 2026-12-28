@@ -39,7 +39,9 @@ const scrollSuave=function scrollSuave(cfg) {
   st.textContent = 'html.lenis,html.lenis body{height:auto}.lenis [data-lenis-prevent]{overscroll-behavior:contain}';
   document.head.appendChild(st);
   const lenis = new Lenis({
-    lerp: cfg.lerp,
+    // Arranque parecido al lerp anterior, sin arrastrar los últimos píxeles durante casi un segundo.
+    duration: cfg.duration,
+    easing: (t) => 1 - (1 - t) ** 2,
     wheelMultiplier: cfg.wheelMultiplier,
     smoothWheel: true,
     syncTouch: false,        // táctil: nativo
@@ -55,9 +57,16 @@ const scrollSuave=function scrollSuave(cfg) {
   addEventListener('click', (e) => { if (e.target.closest && e.target.closest('a[href^="#"]')) ceder(); }, true);
   addEventListener('wheel', () => { if (lenis.isStopped) lenis.start(); }, { capture: true, passive: true });
   window.__lenis = lenis; // el imán de las historias (historia.js) termina el recorrido con el mismo Lenis
-  const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
+  // Si se pierde un cuadro, no recuperar toda la distancia de golpe al volver a pintar.
+  let previo = 0, reloj = 0;
+  const raf = (t) => {
+    reloj += Math.min(34, t - previo);
+    previo = t;
+    lenis.raf(reloj);
+    requestAnimationFrame(raf);
+  };
   requestAnimationFrame(raf);
-};scrollSuave({"lerp":0.1,"wheelMultiplier":1});
+};scrollSuave({"duration":0.34,"wheelMultiplier":1});
 </script>
 </body>
 </html>

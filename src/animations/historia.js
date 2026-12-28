@@ -152,24 +152,36 @@ export function historia() {
   });
 
   // Foto que se destapa: progreso dentro del contenedor (0 … nº de pasos − 1); el paso i se destapa en el tramo i
-  const destapa = cajas.filter((c) => tipo(c) === 'destapa');
+  const destapa = cajas.filter((c) => tipo(c) === 'destapa')
+    .map((c) => ({ c, pasos: [...c.children].slice(1), anterior: [] }));
+  let ultimaY;
   const pintar = () => {
     if (reducir.matches) return;
-    destapa.forEach((c) => {
-      const pasos = [...c.children];
+    ultimaY = scrollY;
+    destapa.forEach(({ c, pasos, anterior }) => {
       const rec = c.offsetHeight - innerHeight;
       if (rec <= 0) return;
-      const p = Math.min(1, Math.max(0, -c.getBoundingClientRect().top / rec)) * (pasos.length - 1);
+      const p = Math.min(1, Math.max(0, -c.getBoundingClientRect().top / rec)) * pasos.length;
       pasos.forEach((e, i) => {
-        if (!i) return;
-        const t = Math.min(1, Math.max(0, p - (i - 1)));
+        const t = Math.min(1, Math.max(0, p - i));
+        if (anterior[i] === t) return;
+        anterior[i] = t;
         e.style.setProperty('--hs-clip', t >= 1 ? 'none' : `inset(${((1 - t) * 100).toFixed(2)}% 0 0 0)`);
       });
     });
   };
   let pendiente = false;
   if (destapa.length) {
-    addEventListener('scroll', () => { if (!pendiente) { pendiente = true; requestAnimationFrame(() => { pendiente = false; pintar(); }); } }, { passive: true });
+    // Lenis ya está dentro del cuadro que desplaza la página. Esperar otro deja la foto rezagada.
+    window.__lenis?.on('scroll', pintar);
+    addEventListener('scroll', () => {
+      if (pendiente || scrollY === ultimaY) return;
+      pendiente = true;
+      requestAnimationFrame(() => {
+        pendiente = false;
+        if (scrollY !== ultimaY) pintar();
+      });
+    }, { passive: true });
     addEventListener('resize', pintar);
     reducir.addEventListener('change', pintar);
     pintar();

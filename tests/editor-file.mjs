@@ -35,6 +35,37 @@ try {
   await esperar(300);
   const html = await d.executeAsyncScript(`const cb=arguments[arguments.length-1];const b=__blobs.at(-1);b?b.text().then(cb):cb('')`);
   assert.ok(html.includes('<!doctype html>') || html.toLowerCase().includes('<!doctype html'), 'el export no generó HTML');
+  // Recuperar solo entradas con destino único, sin ejecutar HTML ni pisar animaciones.
+  const muestra = await d.executeAsyncScript(`
+    const cb = arguments[arguments.length-1];
+    const cargar = (id, texto, nombre) => {
+      const input = document.getElementById(id), dt = new DataTransfer();
+      dt.items.add(new File([texto], nombre));
+      input.files = dt.files;
+      input.dispatchEvent(new Event('change'));
+    };
+    const textos = ['Uno', 'Dos', 'Tres', 'Tres', 'Cuatro'];
+    const hijos = textos.map((text,i)=>({id:'t'+i, type:'text', content:{text}, animation:i===1?{appear:{effect:'up'}}:null}));
+    const pagina = {type:'page', children:[{type:'section',children:hijos}]};
+    window.confirm = () => true;
+    cargar('archivo-json', JSON.stringify(pagina),'prueba.json');
+    setTimeout(()=>{
+      cargar('archivo-entradas','<script>window.__ejecutado=true</script><p data-animation="lazyAnimation-fadeInLeft" data-animation-duration="1300"> UNO </p><p data-aos="fade-right">Dos</p><p class="animate__fadeInUp">Tres</p><p data-aos="fade-down" data-aos-delay="200">Cuatro</p>','efectos.html');
+      setTimeout(()=>{
+        document.getElementById('btn-guardar').click();
+        __blobs.at(-1).text().then(text=>cb([!!window.__ejecutado, JSON.parse(text).page.children[0].children.map(n=>n.animation?.appear??null)]));
+      },250);
+    },250);`);
+  assert.equal(muestra[0], false);
+  assert.deepEqual(muestra[1].map(a=>a?.effect), ['left','up',undefined,undefined,'down']);
+  assert.equal(muestra[1][0].duration, 1.3);
+  assert.equal(muestra[1][4].delay, 0.2);
+  const vuelta = await d.executeAsyncScript(`
+    const cb=arguments[arguments.length-1];
+    document.getElementById('btn-undo').click();
+    document.getElementById('btn-guardar').click();
+    __blobs.at(-1).text().then(text=>cb(JSON.parse(text).page.children[0].children.map(n=>n.animation?.appear?.effect??null)));`);
+  assert.deepEqual(vuelta,[null,'up',null,null,null]);
   const errs = await d.executeScript('return __err');
   assert.deepEqual(errs, [], 'errores en la página: ' + errs.join(' | '));
   console.log(`OK desde file://: bloque agregado (${antes}->${despues} capas), localStorage ${guardado} caracteres, export ${html.length} bytes, sin errores`);

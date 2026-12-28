@@ -505,12 +505,20 @@ export function initInspector(host) {
     const c = nodo.content;
     let cont = '', contAv = '', anclaH = '';
     if (nodo.type === 'page') {
-      // con una historia al hacer scroll, el scroll suave va solo (Automático) salvo que se elija Sí o No (animations/scrollsuave.js)
-      const hayHistoria = paginaUsaHistoria(nodo);
+      const modo = c.smoothScroll === true ? 'suave' : c.smoothScroll === false ? 'nativo' : 'auto';
+      const opciones = [
+        ['auto', tr('pagina.scrollAuto'), paginaUsaHistoria(nodo) ? tr('pagina.notaAuto') : tr('pagina.notaSinHistoria')],
+        ['nativo', tr('pagina.scrollNativo'), tr('pagina.notaNativo')],
+        ['suave', tr('pagina.scrollSuave'), tr('pagina.notaSuave')],
+      ];
+      const segmentos = opciones.map(([valor, nombre]) =>
+        `<button type="button" data-scroll-modo="${valor}" class="${modo === valor ? 'on' : ''}" aria-pressed="${modo === valor}">${nombre}</button>`
+      ).join('');
       cont += `<div class="campo"><label>${tr('tipo.titulo')}</label><input data-c="title" value="${esc(c.title)}"></div>
         <div class="ia-botones"><button type="button" data-estilos-pagina>${tr('estilosPagina.titulo')}</button></div>`;
-      contAv += grupo('pagina', tr('tipo.pagina'), `<div><div class="campo"><label>${tr('pagina.scrollSuave')}</label><select data-c="smoothScroll" data-tri>${hayHistoria ? `<option value="" ${c.smoothScroll === undefined ? 'selected' : ''}>${tr('pagina.scrollAuto')}</option>` : ''}<option value="no" ${c.smoothScroll === false || (!hayHistoria && !c.smoothScroll) ? 'selected' : ''}>${tr('comun.no')}</option><option value="si" ${c.smoothScroll === true ? 'selected' : ''}>${tr('comun.si')}</option></select></div>
-        <p class="modo">${tr('pagina.notaScroll')}</p></div>
+      contAv += grupo('pagina', tr('tipo.pagina'), `<div><div class="campo v"><label id="titulo-scroll">${tr('pagina.desplazamiento')}</label>
+        <div class="botones" role="group" aria-labelledby="titulo-scroll" aria-describedby="nota-scroll" data-c="smoothScroll" data-tri>${segmentos}</div></div>
+        <p class="modo" id="nota-scroll" aria-live="polite">${opciones.find(([v]) => v === modo)[2]}</p></div>
         <div class="campo"><label>${tr('pagina.estilo')}</label><select data-c="estilo">${NOMBRES_ESTILO.map((k) => `<option value="${k}" ${estiloDe(nodo) === k ? 'selected' : ''}>${tr(`estilo.${k}`)}</option>`).join('')}</select></div>
         <p class="modo">${tr('pagina.notaEstilo')}</p>
         <div class="campo"><label>${tr('pagina.waFlotante')}</label><input data-c="waFlotante" inputmode="tel" maxlength="22" value="${esc(c.waFlotante ?? '')}" placeholder="50600000000"></div>
@@ -1090,6 +1098,15 @@ export function initInspector(host) {
   // Controles visuales (botones de Columnas, Ancho máx., Centrar, Proporción): escriben el mismo string CSS que escribirías a mano.
   host.addEventListener('click', (e) => {
     if (e.target.closest('[data-estilos-pagina]')) { abrirEstilosPagina(); return; }
+    const scroll = e.target.closest('[data-scroll-modo]');
+    if (scroll && idDibujado) {
+      if (scroll.getAttribute('aria-pressed') === 'true') return;
+      const modo = scroll.dataset.scrollModo;
+      forzar = true;
+      setContent(idDibujado, 'smoothScroll', { nativo: false, suave: true }[modo]);
+      host.querySelector('[data-scroll-modo].on')?.focus({ preventScroll: true });
+      return;
+    }
     const otro = e.target.closest('[data-ctl-otro]');
     if (otro) { abrirAMano(otro.dataset.ctlOtro); return; }
     // «+ Nombre»: muestra el campo opcional vacío y lleva el cursor a él. No escribe nada en la página.

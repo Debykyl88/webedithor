@@ -507,3 +507,50 @@ Ya confirmado en Firefox 160 sobre el **HTML exportado** (Selenium): sticky arri
 - **Copiar/pegar efectos**: a ojo en Firefox y Chrome, que Ctrl+Alt+C / Ctrl+Alt+V funcionan con tu teclado (si tu distribución usa AltGr, comprueba que no escribe nada raro), que el aviso (toast abajo, 2,6 s) se lee bien y no tapa nada, que los 3 botones del inspector (nivel Avanzado, sección "Copiar y pegar efectos") se ven bien con zoom 125 %, y que en un navbar real "Pegar en hermanos" deja todos los enlaces con el mismo hover.
 - **Hover "Relleno"**: a ojo en Firefox y Chrome, que el Barrido (y el Fundido) se sientan bien con 0.25 s, que el recorte siga las esquinas de pastilla/redondo y que no parpadee con el mouse en el borde.
 - **Animaciones**: estado por clic por teclado; fluidez a ojo de parallax, ligado, escenas y cascada (con scroll real); la Vista previa con los 3 modos de texto; "Por línea (medida)" tras `document.fonts.ready` con una fuente web real (hoy el export solo usa fuentes del sistema); otras versiones de Firefox.
+
+## 2026-12-28 — Importar entradas de HTML y pausa táctil de la marquesina
+
+**Archivo → Importar animaciones de HTML…** lee un archivo local en una plantilla inerte. Busca entradas de fundido y fundido direccional de `lazyAnimation`, Animate.css y AOS. `src/core/entradas-html.js` coteja el texto de cada entrada con títulos, párrafos y botones de la página abierta. Normaliza Unicode, mayúsculas y espacios. Omite coincidencias ambiguas y elementos que ya tienen animación. Tras la confirmación, `src/ui/toolbar.js` aplica los cambios en una sola operación de historial. El menú y los mensajes están en español e inglés.
+
+**Alcance.** Se conserva la página abierta y se agregan efectos nativos `appear`. El importador lee duración y retraso en milisegundos, redondeados a décimas de segundo. Usa la curva suave del editor, activación al entrar en pantalla y 40 px para las entradas direccionales. No trae la maquetación, hojas de estilo ni keyframes del sitio. Estos valores pueden producir un movimiento distinto del original.
+
+**Marquesina.** La pausa al pasar el ratón se aplica cuando el puntero principal es preciso y admite hover. Así se evita que un toque mantenga la pista detenida. Se conserva el desplazamiento CSS y la preferencia de movimiento reducido. Se actualizaron las dos muestras del catálogo, Candela, Respira y Barva. Sigue pendiente valorar la fluidez visual en Firefox y probar en un teléfono físico.
+
+**Prueba manual.** Abrí [demo-cafe.json](demo-cafe.json) y elegí [ejemplo-entradas.html](ejemplo-entradas.html) desde el nuevo menú. De cinco entradas, tres se pueden aplicar. «Barva» aparece dos veces y «Café de Barva» ya tiene animación. Probá cancelar, confirmar, abrir la vista previa, deshacer y rehacer. Al importar otra vez, quedan cero coincidencias disponibles.
+
+**Verificación local en Windows**
+
+- `npm run test:todo` completó los 83 grupos en 2049,3 s. Pasaron 82 y no hubo omisiones. Falló `lienzo-vw` porque el HTML de Candela aún tenía la regla anterior de pausa. Se regeneró desde su JSON y se comprobó que solo cambió esa regla.
+- `node tests/lienzo-vw.mjs` pasó sus 11 comprobaciones tras la corrección y de nuevo después del build final. El hash de `dist/editor.html` coincidió con el de la suite. No se repitió la suite entera.
+- `npm --prefix cli test` pasó las 15 pruebas. El validador aceptó el JSON de Candela. Su auditoría mantuvo cinco avisos de contraste y una nota sobre la imagen para redes, sin errores.
+- En Chrome se verificaron el ejemplo en ambos idiomas, la cancelación, el historial y la reimportación. En las cinco demos se comprobó la pausa con ratón a 1440 px y el movimiento después de un toque emulado a 360 px.
+
+## 2026-12-28 — Desplazamiento con rueda y fotos de Destapa
+
+En la vista previa de Café Barva, la rueda seguía moviendo la página casi un segundo después de un impulso de 120 px. En Destapa, el recorte de la foto esperaba otro cuadro después de que Lenis moviera la página.
+
+- Las páginas con desplazamiento suave usan una curva cuadrática de 340 ms desde el último impulso. El reloj de Lenis avanza como máximo 34 ms por cuadro para limitar los saltos tras una pausa. Si se pierden cuadros, el movimiento puede tardar más en terminar. Se conservan el desplazamiento táctil nativo y la preferencia de movimiento reducido.
+- Destapa actualiza el recorte en el mismo cuadro que Lenis, evita reescribir valores idénticos y mantiene la vía de desplazamiento nativo. Se actualizaron las demos de historias y desplazamiento suave, Barva y Respira. Los JSON existentes sirven sin cambios. Para actualizar un HTML ya exportado hay que volver a exportarlo.
+- `tests/historias.mjs` comprueba en Firefox el recorte durante una transición, con tolerancia de 0,2 puntos porcentuales. Pasaron el build y los diez grupos de `npm run test:cambios -- --archivos=src/animations/scrollsuave.js,src/animations/historia.js,tests/historias.mjs`.
+
+**Comparación local en Windows.** Se cargó el mismo Café Barva con 19 imágenes locales en la vista previa de una copia de producción, la compilación local anterior y la ajustada. En Chrome, el último cambio de posición tras un impulso llegó a los 899, 898 y 315 ms respectivamente. En el recorrido continuo, el desfase medio del recorte pasó de unos 20 px a 0,02 px. En Firefox, los tiempos fueron 881, 898 y 339 ms y el desfase medio bajó de 21 px a menos de 1 px. Son mediciones automatizadas de posición y recorte. Todavía hubo cuadros de más de 25 ms en ambos navegadores.
+
+**Límite observado en Firefox.** En dos pasadas con el ajuste hubo 9 y 13 intervalos de más de 25 ms frente a 6 en cada pasada de la versión local anterior. Se concentraron al entrar en «Café en casa», después de Destapa. La carga inicial y los intervalos entre eventos variaron entre pasadas. Probar otros recortes y capas no dio una mejora consistente que justificara cambiar el diseño. El límite de 34 ms reduce la distancia que se recupera de golpe, pero puede prolongar el movimiento si se pierden varios cuadros seguidos. Queda pendiente comparar con rueda física y con «Scroll suave» desactivado en Ajustes de la página.
+
+## 2026-12-28 — Selector de desplazamiento en Ajustes de la página
+
+Se reemplazó el desplegable de scroll por tres botones en una fila y una línea de ayuda que cambia con la selección. El control usa los botones del inspector, muestra la opción activa con `aria-pressed` y está traducido al español y al inglés. Abrir los ajustes no modifica la página.
+
+| Modo | `page.content.smoothScroll` | Rueda de escritorio |
+| --- | --- | --- |
+| Automático | Se omite | Con historia, Suave en Firefox y Nativo en los demás navegadores. Sin historia, Nativo y sin incluir Lenis. |
+| Nativo | `false` | Desplazamiento del navegador, sin incluir Lenis. |
+| Suave | `true` | Inercia en navegadores de escritorio con ratón, también en páginas sin historia. |
+
+El HTML decide al abrirse en el navegador del visitante. En Automático con historia el archivo incluye Lenis y solo lo inicializa si el identificador del navegador contiene `Firefox/`. Es una regla basada en las pruebas de Café Barva, no una medición del rendimiento de cada dispositivo. La entrada táctil sigue siendo nativa. La preferencia de reducir movimiento tiene prioridad. Los JSON anteriores conservan sus valores explícitos. Para aplicar la nueva selección automática a una publicación hay que volver a exportar su HTML.
+
+**Prueba manual.** Abrí Café Barva y entrá en Ajustes de la página → Desplazamiento. Probá cada modo en Vista previa, con la rueda, al pasar de las fotos a «Café en casa». Volvé a Automático y compará Chrome con Firefox. El lienzo de edición conserva su desplazamiento habitual.
+
+**Verificación.** En la vista previa de Café Barva se comprobó la secuencia Automático → Nativo → Suave → Automático en Firefox y Chrome. En Chrome también se probaron la emulación táctil y la preferencia de movimiento reducido. Las 15 pruebas de la CLI pasaron.
+
+`npm run test:todo` completó los 83 grupos en 2049 s. Pasaron 82, sin omisiones. En `filtro`, la comprobación «E viaja (no salta)» falló al medir la posición de una tarjeta dos fotogramas después del clic. Al terminar la suite, `node tests/filtro.mjs` pasó las 43 comprobaciones con el mismo build y sin cambiar código ni pruebas. No se confirmó la causa del fallo ni se repitió la suite completa.

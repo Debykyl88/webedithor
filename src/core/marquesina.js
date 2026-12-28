@@ -65,7 +65,8 @@ export function cssMarquesina(sel, cfg) {
     `${sel}>.mq-p{display:flex;width:max-content;animation:${anim}}`,
     `${sel} .mq-g{display:flex;flex:none;align-items:center;gap:${g};padding-inline-end:${g}}`,
   ];
-  if (cfg.pausa) base.push(`${sel}:hover>.mq-p{animation-play-state:paused}`);
+  // Un toque puede dejar :hover activo hasta el siguiente toque en pantallas táctiles.
+  if (cfg.pausa) base.push(`@media (hover:hover) and (pointer:fine){${sel}:hover>.mq-p{animation-play-state:paused}}`);
   const reducido = [
     `${sel}>.mq-p{animation:none;width:auto;justify-content:center}`,
     estatica.replace('flex:none;', 'flex:0 1 auto;') + `${sel} .mq-g{padding-inline-end:0}`,

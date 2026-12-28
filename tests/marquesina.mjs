@@ -74,6 +74,7 @@ t('velocidad, copias y dirección', () => {
 });
 
 t('pausa al pasar el ratón: por defecto sí; apagada no emite la regla', () => {
+  assert.ok(exp({}).includes('@media (hover:hover) and (pointer:fine){'));
   assert.match(exp({}), /\.n\d+:hover>\.mq-p\{animation-play-state:paused\}/);
   assert.ok(!exp({ pausa: false }).includes('animation-play-state'));
 });

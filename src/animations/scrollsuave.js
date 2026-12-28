@@ -14,7 +14,7 @@ import { paginaUsaHistoria } from './historia.js';
 export { LENIS_VERSION };
 
 export const SUAVE = {
-  lerp: 0.1,            // 0.03 (muy flotante) … 0.3 (casi inmediato): fracción de la distancia que recorre cada cuadro
+  duration: 0.34,       // segundos desde el último impulso de rueda hasta detenerse
   wheelMultiplier: 1,   // cuánto avanza cada golpe de rueda (1 = normal, 1.5 = más rápido)
 };
 
@@ -29,7 +29,9 @@ export function scrollSuave(cfg) {
   st.textContent = 'html.lenis,html.lenis body{height:auto}.lenis [data-lenis-prevent]{overscroll-behavior:contain}';
   document.head.appendChild(st);
   const lenis = new Lenis({
-    lerp: cfg.lerp,
+    // Arranque parecido al lerp anterior, sin arrastrar los últimos píxeles durante casi un segundo.
+    duration: cfg.duration,
+    easing: (t) => 1 - (1 - t) ** 2,
     wheelMultiplier: cfg.wheelMultiplier,
     smoothWheel: true,
     syncTouch: false,        // táctil: nativo
@@ -45,16 +47,31 @@ export function scrollSuave(cfg) {
   addEventListener('click', (e) => { if (e.target.closest && e.target.closest('a[href^="#"]')) ceder(); }, true);
   addEventListener('wheel', () => { if (lenis.isStopped) lenis.start(); }, { capture: true, passive: true });
   window.__lenis = lenis; // el imán de las historias (historia.js) termina el recorrido con el mismo Lenis
-  const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
+  // Si se pierde un cuadro, no recuperar toda la distancia de golpe al volver a pintar.
+  let previo = 0, reloj = 0;
+  const raf = (t) => {
+    reloj += Math.min(34, t - previo);
+    previo = t;
+    lenis.raf(reloj);
+    requestAnimationFrame(raf);
+  };
   requestAnimationFrame(raf);
 }
 
 /** Texto del <script> del export (solo viaja si la página tiene "Scroll suave" activado). */
-export const SCRIPT_SCROLLSUAVE = `${LENIS_MIN}\nconst scrollSuave=${scrollSuave.toString()};scrollSuave(${JSON.stringify(SUAVE)});`;
+const SCRIPT_SCROLLSUAVE = `${LENIS_MIN}\nconst scrollSuave=${scrollSuave.toString()};scrollSuave(${JSON.stringify(SUAVE)});`;
 
-/** ¿La página lleva scroll suave? Interruptor en "Ajustes de la página": true = sí, false = no. Sin decidir, se enciende solo
- *  si hay una historia al hacer scroll (sin él van demasiado rápidas: m3nt41, 2026-12-04); si no, apagado. */
+// Sin valor explícito solo las historias necesitan incluir el motor en el HTML.
 export const paginaUsaScrollSuave = (page) => {
   const v = page?.content?.smoothScroll;
   return v === true || (v !== false && paginaUsaHistoria(page));
 };
+
+/** La decisión automática se toma al visitar la página, también dentro de Vista previa. */
+export function scriptScrollSuave(page) {
+  if (!paginaUsaScrollSuave(page)) return '';
+  if (page.content.smoothScroll === true) return SCRIPT_SCROLLSUAVE;
+  return `if (navigator.userAgent.includes('Firefox/')) {
+${SCRIPT_SCROLLSUAVE}
+}`;
+}

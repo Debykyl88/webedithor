@@ -30,6 +30,21 @@ try {
   const t = await d.executeScript(`return [...document.querySelectorAll('#inspector h3')].map(h=>h.textContent)`);
   for (const h of ['Contenido', 'Landing con IA', 'Texto', 'Fondo, borde y esquinas', 'Disposición']) assert.ok(t.includes(h), `page: falta el grupo ${h}`);
 
+  // El mismo campo conserva el formato anterior. Automático omite la clave en el JSON.
+  const modo = async () => d.executeScript(`
+    const botones = [...document.querySelectorAll('#inspector [data-scroll-modo]')];
+    return [botones.filter(b => b.matches('.on[aria-pressed=true]')).map(b => b.dataset.scrollModo),
+      new Set(botones.map(b => b.offsetTop)).size, document.querySelector('#nota-scroll').textContent,
+      JSON.parse(localStorage.getItem('${LS}')).content.smoothScroll ?? null];
+  `);
+  const inicial = await modo();
+  assert.deepEqual(inicial, [['auto'], 1, 'Usa el modo nativo en esta página.', null]);
+  for (const [valor, ayuda, dato] of [['suave', 'Añade inercia a la rueda.', true], ['nativo', 'Usa el desplazamiento del navegador.', false], ['auto', inicial[2], null]]) {
+    await d.findElement(By.css(`[data-scroll-modo="${valor}"]`)).click();
+    await esperar(500);
+    assert.deepEqual(await modo(), [[valor], 1, ayuda, dato]);
+  }
+
   // nodo normal: con pestañas, y solo Contenido a la vista
   const id = await d.executeScript(`return JSON.parse(localStorage.getItem('${LS}')).children[0].id`);
   await d.executeScript(`document.querySelector('#preview [data-id="${id}"]').dispatchEvent(new MouseEvent('click',{bubbles:true}))`); await esperar(250);

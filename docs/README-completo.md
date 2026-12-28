@@ -69,6 +69,12 @@ Most visual builders host your site, own your data and hand you markup you can't
 
 The official, always-up-to-date list of animations and what is done or pending lives in [`FEATURES.md`](../FEATURES.md).
 
+### Page settings → Scrolling
+
+Choose **Automatic**, **Native** or **Smooth** and try the result in Preview. Automatic uses smooth wheel scrolling for scroll stories in desktop Firefox. Other browsers and pages without stories keep native scrolling. Smooth turns on wheel inertia across desktop browsers. Touch input stays native and reduced motion takes priority.
+
+In a page JSON, omit `page.content.smoothScroll` for Automatic, set it to `false` for Native or `true` for Smooth. Preview and exported HTML use the same rules. Re-export existing HTML to apply the change.
+
 ## 🚀 Quick start
 
 You need [Node.js](https://nodejs.org) **20.19+** (or 22.12+).
@@ -93,6 +99,16 @@ Then open `dist/editor.html` (on Windows, `abrir-editor.bat` does it for you).
 > 💾 **Where is my work saved?** In your browser's `localStorage`, plus **Save JSON / Open JSON** for files. `localStorage` is per address, so the dev server (`http://localhost:5173`) and the standalone `file://` editor don't share pages: move work between them with a JSON file.
 
 **Exporting:** use the export button in the toolbar to download your page as a single `.html`.
+
+### Import entrance animations from HTML
+
+Open a page in the editor, then choose **File → Import animations from HTML…**. Select a local HTML file and review the match count before applying. The editor reads the markup without running its scripts. It adds entrance effects to matching headings, paragraphs and buttons on the current page. It leaves the layout and existing animations intact. Undo reverses the whole import in one step.
+
+Try [demo-cafe.json](demo-cafe.json) with [ejemplo-entradas.html](ejemplo-entradas.html). Expect five detected effects and three matches. The title already has an animation and “Barva” appears twice. Open **Preview** to see the result.
+
+The importer recognizes basic fades and directional fades from `lazyAnimation`, Animate.css and AOS. It compares text after normalizing Unicode, whitespace and case. Repeated matches are skipped. It reads timing attributes in milliseconds and rounds to tenths of a second. WebEdiThor uses its own easing and a 40 px travel distance for directional effects. External stylesheets, custom keyframes and scripts are outside the import.
+
+For marquees with hover pause enabled, the exported page pauses only when the primary pointer is precise and supports hovering. This avoids a persistent pause after a tap on touchscreens. The animation stays static when reduced motion is requested.
 
 ## 🧰 The CLI (early)
 

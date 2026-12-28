@@ -3,7 +3,9 @@
 // También registra los atajos Ctrl+Z / Ctrl+Y (o Ctrl+Shift+Z).
 
 import { t as tr, idioma, IDIOMAS, NOMBRES, guardarIdioma } from '../i18n/index.js';
-import { getState, subscribe, undo, redo, puedeDeshacer, puedeRehacer, setViewMode, replacePage, select } from '../core/store.js';
+import { entradasHTML } from '../core/entradas-html.js';
+import { walk } from '../core/tree.js';
+import { mutate, getState, subscribe, undo, redo, puedeDeshacer, puedeRehacer, setViewMode, replacePage, select } from '../core/store.js';
 import { abrirGaleria, guardarComoPlantilla } from './galeria.js';
 import { exportHTML, descargar } from '../export/exporter.js';
 import { abrirVistaPrevia } from './vistaprevia.js';
@@ -34,6 +36,7 @@ export function initToolbar(host) {
         <button id="btn-nuevo">${tr('barra.nuevo')}</button>
         <button id="btn-plantillas">${tr('barra.plantillas')}</button>
         <button id="btn-abrir">${tr('barra.abrir')}</button>
+        <button id="btn-entradas-html">${tr('barra.entradasHTML')}</button>
         <button id="btn-guardar">${tr('barra.guardar')}</button>
         <button id="btn-guardar-plantilla">${tr('barra.guardarPlantilla')}</button>
         <button id="btn-masa"${lotesDisponibles() ? '' : ' hidden'}>${tr('masa.menu')}</button>
@@ -63,6 +66,7 @@ export function initToolbar(host) {
     <button id="btn-pagina" class="con-texto" aria-pressed="false" title="${tr('lateral.ajustesPagina')}" aria-label="${tr('lateral.ajustesPagina')}">${SVG_PAGINA}<span class="txt">${tr('lateral.ajustesPagina')}</span></button>
     <button id="btn-vista-previa" class="con-texto" title="${tr('barra.vistaPreviaTitulo')}" aria-label="${tr('comun.vistaPrevia')}">${SVG_OJO}<span class="txt">${tr('comun.vistaPrevia')}</span></button>
     <button id="btn-exportar" class="primario">${tr('barra.exportar')}</button>
+    <input type="file" id="archivo-entradas" accept=".html,.htm,text/html" hidden>
     <input type="file" id="archivo-json" accept=".json,application/json" hidden>
   `;
   const $ = (s) => host.querySelector(s);
@@ -113,6 +117,26 @@ export function initToolbar(host) {
       const datos = JSON.parse(await archivo.text());
       const quitados = replacePage(datos.page ?? datos); // acepta el formato con envoltorio o la página sola
       if (quitados > 0) toast(avisoQuitados(quitados), true, 9000); // largo: es un aviso de seguridad
+    } catch (err) {
+      alert(tr('barra.errorAbrir', { error: err.message }));
+    }
+  });
+
+  $('#btn-entradas-html').addEventListener('click', () => $('#archivo-entradas').click());
+  $('#archivo-entradas').addEventListener('change', async (e) => {
+    const archivo = e.target.files[0];
+    e.target.value = '';
+    if (!archivo) return;
+    try {
+      const html = await archivo.text();
+      const { cambios, detectadas } = entradasHTML(html, getState().page);
+      const resumen = tr('barra.resumenEntradas', { total: detectadas, cantidad: cambios.size });
+      if (!cambios.size) return toast(resumen, false, 7500);
+      if (!confirm(resumen + '\n\n' + tr('barra.aplicarEntradas'))) return;
+      mutate((pagina) => walk(pagina, (n) => {
+        if (cambios.has(n.id) && !n.animation) n.animation = cambios.get(n.id);
+      }));
+      toast(tr('barra.entradasAplicadas'), false, 4500);
     } catch (err) {
       alert(tr('barra.errorAbrir', { error: err.message }));
     }
