@@ -10,6 +10,7 @@
 <p align="center">
   <strong><a href="https://webedithor.m3nt41.com/editor">Abrir el editor</a></strong> &nbsp;·&nbsp;
   <a href="https://webedithor.m3nt41.com/home/barva.html">Ver ejemplo</a> &nbsp;·&nbsp;
+  <a href="https://webedithor.m3nt41.com/funciones">Funciones</a> &nbsp;·&nbsp;
   <a href="docs/README-completo.md">Documentación</a> &nbsp;·&nbsp;
   <a href="cli/README.md">CLI</a> &nbsp;·&nbsp;
   <a href=".github/CONTRIBUTING.md">Contribuir</a> &nbsp;·&nbsp;
@@ -59,6 +60,8 @@ La vista previa, el botón de exportación y la CLI usan el mismo generador de H
 
 ## Comunidad
 
-Si algo falla, [abrí una incidencia](https://github.com/m3nt41/webedithor/issues/new/choose) y contame qué intentabas editar, previsualizar o exportar. Podés escribir en español o en inglés.
+Explorá el [catálogo de funciones](https://webedithor.m3nt41.com/funciones) y elegí **Proponer una mejora** en la ficha que te interese. Si tenés otra idea, podés [consultar las propuestas existentes](https://github.com/m3nt41/webedithor/issues?q=is%3Aissue%20label%3Aenhancement) o [proponer una función](https://github.com/m3nt41/webedithor/issues/new?template=feature_request.yml&kind=New%20feature).
+
+Podés [reportar un error](https://github.com/m3nt41/webedithor/issues/new?template=bug_report.yml) o compartir una idea en español o en inglés.
 
 [Sitio web](https://webedithor.m3nt41.com/) · [WebEdiThor Arena](https://github.com/m3nt41/Arena-WebEdiThor-competition) · [Licencia MIT](LICENSE)

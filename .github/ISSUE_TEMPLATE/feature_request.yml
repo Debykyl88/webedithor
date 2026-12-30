@@ -5,18 +5,36 @@ body:
   - type: markdown
     attributes:
       value: |
-        The animation list in `FEATURES.md` is the official scope and is curated by the maintainer. Ideas are welcome; changes to that list get discussed before any code.
+        Check the [feature catalog](https://webedithor.m3nt41.com/features) and [existing requests](https://github.com/m3nt41/webedithor/issues?q=is%3Aissue%20label%3Aenhancement) first. If someone has already suggested your idea, add your example to that discussion.
+
+        English and Spanish are welcome. También podés consultar el [catálogo en español](https://webedithor.m3nt41.com/funciones).
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What are you proposing?
+      options:
+        - Improve an existing feature
+        - New feature
+    validations:
+      required: true
+  - type: input
+    id: feature
+    attributes:
+      label: Related feature
+      description: Name the closest feature or paste its catalog link. Leave blank if there is no match.
+      placeholder: https://webedithor.m3nt41.com/features#anim-stagger
   - type: textarea
     id: problem
     attributes:
       label: What are you trying to do?
-      description: Describe the problem or goal, not only the solution.
+      description: Describe a task you tried and where you got stuck.
     validations:
       required: true
   - type: textarea
     id: idea
     attributes:
       label: What would you like to see?
+      description: Explain how it would work in the editor, in the exported page or both.
     validations:
       required: true
   - type: textarea
@@ -30,6 +48,6 @@ body:
       label: Could it be plain CSS in the export?
       description: CSS-first is a core rule. It's fine to not know.
       options:
-        - Yes, I think so
-        - No, it needs JavaScript
+        - "Yes, I think so"
+        - "No, it needs JavaScript"
         - Not sure

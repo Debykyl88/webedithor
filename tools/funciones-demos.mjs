@@ -122,9 +122,7 @@ const ANIM = {
   acordeon: () => [sec([rejilla(opcionesDe('acordeon').map(([v, l]) => celda(l, anim(caja('Acordeón', {}, T.preguntas.map(([q, r]) => caja('Pregunta', { gap: '8px', padding: '16px 0', borderBottom: `1px solid ${MC.linea}` }, [tit(q, 3, { fontSize: '19px' }), txt(r, { color: MC.sec })]))), { acordeon: { effect: v, primera: 'si', icono: v === 'una' ? 'flecha' : 'mas' } }))), 2)])],
   pestanas: () => [sec([rejilla(opcionesDe('pestanas').map(([v, l], k) => celda(l, anim(caja('Pestañas', {}, T.pestanas.map(([nom, t2], i) => caja('Pestaña', { gap: '12px' }, [txt(nom), caja('Contenido', { gap: '10px', paddingTop: '8px' }, [img(i + k * 3, { aspectRatio: '16 / 9' }, 600), txt(t2, { color: MC.sec })])]))), { pestanas: { effect: v } }))), 2)])],
   // sin franjas vacías: debajo, tarjetas con texto (la excepción de la regla) y fotos que se enderezan al bajar
-  tresd: () => [sec([aviso('Mueve el ratón encima de las fotos.'), rejilla(opcionesDe('tresd').map(([v, l], i) => celda(l, anim(img(i, { aspectRatio: '3 / 4' }), { tresd: { effect: v, fuerza: 'media' } }))), 4)]),
-    sec([aviso('Única excepción de la regla del texto: «Se inclina hacia el ratón» en tarjetas con texto.', MO),
-      rejilla([0, 1, 2].map((i) => anim(tarjeta([ico(icono(i)), tit(T.items[i], 3), txt(T.pestanas[i][1], { color: MO.sec })], {}, MO), { tresd: { effect: 'raton', fuerza: 'suave' } })), 3)], MO),
+  tresd: () => [sec([aviso('Desplázate para ver cómo las fotos recuperan su posición.')], MC, { minHeight: '70vh', justifyContent: 'flex-end' }),
     sec([aviso('Baja dentro de la muestra: estas se enderezan al entrar.'), rejilla([0, 1, 2].map((i) => anim(img(i + 4, { aspectRatio: '4 / 3' }), { tresd: { effect: 'scroll', fuerza: 'media' } })), 3)], E.MODOS.claro2, { paddingBottom: '160px' })],
   parallax: () => {
     const cel = opcionesDe('parallax').map(([v, l], i) => celda(l, caja('Marco', { overflow: 'hidden', height: '320px' }, [anim(img(i + 3, { height: '420px', aspectRatio: 'auto' }), { parallax: { effect: v, amount: v === 'x' ? 80 : 100 } })])));
@@ -137,18 +135,10 @@ const ANIM = {
   historia: () => ['apiladas', 'fija', 'destapa'].flatMap((v, k) => [sec([aviso(`${opcionesDe('historia')[k][1]}: baja con el scroll dentro de la muestra.`)], E.MODOS.claro2, { padding: '28px 40px' }), createBlock('scene', v, 'editorial')]).concat([sec([], E.MODOS.claro2, { minHeight: '40vh' })]),
   scene: () => [sec([aviso('La sección se queda fija mientras bajas y cambia por pasos (aquí, frases; abajo, fotos).')], E.MODOS.claro2, { padding: '28px 40px' }),
     createBlock('scene', 'textos', 'editorial'), createBlock('scene', 'imagenes', 'editorial'), sec([], E.MODOS.claro2, { minHeight: '50vh' })],
-  variants: () => {
-    const est = (trigger, props, sujeto) => anim(sujeto, { variants: [{ name: 'Estado', trigger, duration: 0.35, props }] });
-    const cel = [
-      ['Al pasar el ratón', est('hover', { y: -8, shadow: '0 18px 40px rgba(0,0,0,.18)' }, tarjeta([tit('Encima', 3), txt('Sube y echa sombra.', { color: MC.sec })]))],
-      ['Al presionar', est('press', { bg: '#a68a56', borderColor: '#a68a56' }, btn('Mantén pulsado'))],
-      ['Al enfocar', est('focus', { bg: '#a68a56', borderColor: '#a68a56' }, btn('Pulsa Tab'))],
-      ['Al hacer clic', est('click', { radius: 30, bg: '#a68a56', borderColor: '#a68a56' }, btn('Haz clic'))],
-      ['Al cargar', est('load', { radius: 40, brightness: 1.1 }, img(4))],
-      ['Al llegar con el scroll', est('scroll', { radius: 40, brightness: 1.1 }, img(5))],
-    ];
-    return [sec([aviso('Estados: el elemento pasa a otro aspecto cuando ocurre algo (la lista de disparos de abajo).'), rejilla(cel.map(([l, s]) => celda(l, s)), 3)])];
-  },
+  variants: () => [
+    sec([aviso('Baja para ver cómo cambian las esquinas y el brillo de la foto.')], MC, { minHeight: '105vh' }),
+    sec([anim(img(5), { variants: [{ name: 'Estado', trigger: 'scroll', duration: .7, props: { radius: 40, brightness: 1.1 } }] })], MC, { maxWidth: '480px', minHeight: '90vh' }),
+  ],
 };
 
 /** Muestras de los grupos de animación (los que no tienen muestra propia la comparten con otro). */

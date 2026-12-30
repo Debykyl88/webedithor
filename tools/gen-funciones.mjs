@@ -1,8 +1,6 @@
-// CATÁLOGO DE FUNCIONES DE WEBEDITHOR → public/funciones/ (en la web: webedithor.m3nt41.com/funciones).
-// Una página con TODO lo que hace el editor, cada cosa con su muestra viva (exportada por el exportador de verdad), qué
-// hace, cuándo pega y cómo se escribe en el JSON. Los nombres y las opciones salen del código (GRUPOS_ANIM, BLOCKS), así
-// que una opción nueva aparece sola; los textos de criterio están en tools/funciones-fichas.mjs y tests/funciones.mjs
-// avisa si a algo le falta su ficha o si esta carpeta se quedó vieja.
+// /features (English) and /funciones (Spanish) share one set of exported demos.
+// Names and options come from the editor. Update funciones-en.mjs, funciones-fichas.mjs
+// and the bilingual workflows in funciones-editor.mjs when adding capabilities.
 // Ejecutar: npm run gen:funciones   (tras añadir o cambiar animaciones, bloques, variantes o extras)
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -10,11 +8,34 @@ import { normalizePage } from '../src/core/tree.js';
 import { exportHTML } from '../src/export/exporter.js';
 import { GRUPOS_ANIM } from '../src/animations/index.js';
 import { BLOCKS } from '../src/blocks/index.js';
-import { ICONOS } from '../src/blocks/iconos-data.js';
 import { opcionesDe, muestraAnim, muestraBloque, muestraExtra, GRUPOS_CON_MUESTRA, COMPARTE, EXTRAS_IDS } from './funciones-demos.mjs';
-import { ANIM, BLOQUES, EXTRAS } from './funciones-fichas.mjs';
+import * as es from './funciones-fichas.mjs';
+import * as en from './funciones-en.mjs';
+import { COMPONENTS, component, componentRuntime } from './funciones-components.mjs';
+import { INLINE, example, rules, optionsForCards, textSample, runtime } from './funciones-inline.mjs';
+import { translateDemo } from './funciones-instructions.mjs';
+import { GUIA } from './funciones-editor.mjs';
+import { IDIOMAS } from '../src/i18n/index.js';
 
-const SALIDA = 'public/funciones';
+// Node loads editor registries in Spanish. Reuse the editor's labels and disambiguate by context.
+const etiquetas = new Map();
+for (const [key, text] of Object.entries(IDIOMAS.es)) {
+  if (!etiquetas.has(text)) etiquetas.set(text, new Set());
+  etiquetas.get(text).add(IDIOMAS.en[key]);
+}
+function english(text, context) {
+  const options = etiquetas.get(text);
+  if (options?.size === 1) return [...options][0];
+  const key = {
+    'Intensidad': context === 'tresd' ? 'tresd.fuerza' : 'anim.intensidad',
+    'Relleno': 'anim.relleno', 'Mínimo': 'bloque.minimo',
+    'Foto fija y pasos': context === 'historia' ? 'historia.fija' : 'bloque.foto_fija',
+  }[text];
+  if (!IDIOMAS.en[key]) throw Error('Missing English catalog label: ' + text);
+  return IDIOMAS.en[key];
+}
+
+const SALIDA = 'public';
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // campos que son ajustes finos de la curva: se resumen como «Curva»
 const FINOS = new Set(['bx1', 'by1', 'bx2', 'by2', 'stiffness', 'damping', 'mass']);
@@ -22,57 +43,122 @@ const FINOS = new Set(['bx1', 'by1', 'bx2', 'by2', 'stiffness', 'damping', 'mass
 /** Construye el catálogo entero en memoria: Map ruta → contenido (index.html y demos/*.html). No escribe nada. */
 export function construirCatalogo() {
 const archivos = new Map();
-function guardarMuestra(nombre, pagina) {
-  const limpia = normalizePage(pagina);
-  archivos.set(`demos/${nombre}.html`, exportHTML(limpia));
-  return `demos/${nombre}.html`;
+function render(lang) {
+const ingles = lang === 'en';
+function guardarMuestra(nombre, crear, id) {
+  const path = 'funciones/demos/' + nombre;
+  const page = crear(id);
+  const localized = ingles && translateDemo(page, nombre, english);
+  const ruta = path + (localized ? '-en' : '') + '.html';
+  if (!archivos.has(ruta)) archivos.set(ruta, exportHTML(normalizePage(page)));
+  return '/' + ruta;
 }
-
+const t = (a, b) => ingles ? a : b;
+const label = ingles ? english : (text) => text;
+const { ANIM, BLOQUES } = t(en, es);
 // altura del marco de cada muestra (las de scroll llevan su propio scroll dentro)
-const ALTO = { appear: 640, stagger: 760, text: 520, hover: 660, press: 260, focus: 260, drag: 520, carrusel: 760, mazo: 620, filtro: 900, acordeon: 440, pestanas: 560, tresd: 760, parallax: 560, scrolllink: 560, historia: 640, scene: 560, variants: 620 };
+const ALTO = { tresd: 540, parallax: 560, scrolllink: 560, historia: 640, scene: 560, variants: 500 };
+const icon = path => `<svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="${path}"/></svg>`;
+const arrow = icon('M5 19 19 5M7 5h12v12');
+const issues = 'https://github.com/m3nt41/webedithor/issues';
+function suggestion(id, title) {
+  const params = new URLSearchParams({
+    template: 'feature_request.yml',
+    kind: id ? 'Improve an existing feature' : 'New feature',
+  });
+  if (id) params.set('feature', `${title} · https://webedithor.m3nt41.com/${t('features','funciones')}#${id}`);
+  const name = id ? t('Suggest an improvement', 'Proponer una mejora') : t('Suggest a feature', 'Proponer una función');
+  return `<a class="proposal" href="${issues}/new?${esc(params.toString())}" target="_blank" rel="noopener">${name}${arrow}</a>`;
+}
+const replay = icon('M3 11a9 9 0 1 1 2 7M3 4v7h7');
+function card(group, effect, title, description, note) {
+  const { name, options, link, attrs } = example(group, effect);
+  const isButton = ['hover', 'press', 'focus', 'variants'].includes(group);
+  const gesture = group === 'variants' ? effect : group;
+  const button = {
+    press: t('Hold down', 'Mantén pulsado'), focus: t('Focus me', 'Enfócame'),
+    click: t('Toggle', 'Alternar'), load: t('Welcome', 'Bienvenido'),
+  }[gesture] ?? t('Explore','Explorar');
+  const subject = group === 'text' ? textSample(effect, ingles) : isButton
+    ? `<button type="button" class="fx ${name} ${link ? 'sample-link' : 'sample-button'}"${attrs}>${button}${arrow}</button>`
+    : `<div class="fx ${name}" aria-hidden="true"${attrs}>${group === 'stagger' ? '<i></i>'.repeat(4) : '<i></i>'}</div>`;
+  const play = ['appear','stagger','text'].includes(group) || effect === 'entra' || gesture === 'load';
+  const action = !play ? '' : `<button type="button" data-play aria-label="${t('Replay','Repetir')} · ${esc(title)}">${replay}${t('Replay','Repetir')}</button>`;
+  return `<article class="ficha interactive">
+    <div class="stage">${subject}</div>
+    <div class="caption"><h3>${esc(title)}</h3>${action}</div>
+${description ? `<p>${esc(description)}</p>` : ''}${note ? `<p class="ojo">${esc(note)}</p>` : ''}
+    <details><summary>JSON</summary><pre>${esc(JSON.stringify({ animation: { [group]: options } }, null, 2))}</pre></details>
+  </article>`;
+}
+function display(key, src, alto, title) {
+  if (COMPONENTS.has(key)) return component(key === 'marquesina' && src.includes('bloque-') ? 'marquesina-block' : key, archivos.get(src.slice(1)));
+  if (!['scene','historia','parallax','scrolllink','tresd','variants','scrollSuave','fijo','waFlotante'].includes(key)) {
+    return `<div class="flow"><template><iframe src="${src}" title="${esc(title)}" scrolling="no"></iframe></template></div>`;
+  }
+  return marco(src, alto, title);
+}
 const marco = (src, alto, titulo) => `<figure class="muestra">
-  <div class="muestra-barra"><span>Muestra viva · sale tal cual del editor</span><span><button type="button" data-repetir>↻ Repetir</button> <a href="${src}" target="_blank" rel="noopener">Abrir aparte ↗</a></span></div>
-  <iframe src="${src}" loading="lazy" title="${esc(titulo)}" style="height:${alto}px"></iframe>
+  <figcaption><strong>${t('Live preview','Vista previa')}</strong>
+    <button hidden data-repetir>${replay}${t('Replay','Repetir')}</button>
+    <a href="${src}" target="_blank" rel="noopener">${t('Open demo','Abrir aparte')}${arrow}</a>
+  </figcaption>
+  <template><iframe src="${src}" loading="lazy" title="${esc(titulo)}" style="height:${alto}px"></iframe></template>
 </figure>`;
 
 // ---------- animaciones ----------
 const secciones = [];
-const indice = { anim: [], bloques: [], extras: [] };
+const indice = { anim: [], scroll: [], bloques: [], extras: [] };
+const scroll = new Set(['historia', 'parallax', 'scrolllink', 'scene', 'scenestep']);
 let nOpciones = 0;
 for (const g of GRUPOS_ANIM) {
   const ops = opcionesDe(g);
   nOpciones += ops.length;
   const id = `anim-${g.id}`;
-  indice.anim.push([id, g.titulo]);
-  const muestra = GRUPOS_CON_MUESTRA.includes(g.id) ? marco(guardarMuestra(g.id, muestraAnim(g.id)), ALTO[g.id] ?? 560, g.titulo)
-    : COMPARTE[g.id] ? `<p class="nota">Su muestra está en <a href="#anim-${COMPARTE[g.id]}">${esc(GRUPOS_ANIM.find((x) => x.id === COMPARTE[g.id]).titulo)}</a>.</p>` : '';
-  const ajustes = [...new Set(g.campos.filter((c) => c.key && c.key !== g.principal && !FINOS.has(c.key)).map((c) => c.label))];
-  const fichas = ops.map(([v, l]) => {
+  (scroll.has(g.id) ? indice.scroll : indice.anim).push([id, label(g.titulo, g.id)]);
+  const inline = INLINE.has(g.id);
+  const mixed = g.id === 'tresd' || g.id === 'variants';
+  const muestra = inline && !mixed ? '' : GRUPOS_CON_MUESTRA.includes(g.id) ? display(g.id, guardarMuestra(g.id, muestraAnim, g.id), ALTO[g.id] ?? 560, label(g.titulo, g.id))
+    : COMPARTE[g.id] ? `<p class="nota">${t('See the demo in', 'Ver muestra en')} <a href="#anim-${COMPARTE[g.id]}">${esc(label(GRUPOS_ANIM.find((x) => x.id === COMPARTE[g.id]).titulo))}</a>.</p>` : '';
+  const ajustes = [...new Set(g.campos.filter((c) => c.key && c.label && c.key !== g.principal && !FINOS.has(c.key)).map((c) => label(c.label, g.id)))];
+  const options = optionsForCards(g, ops, ingles);
+  const fichas = options.map(([v, l]) => {
     const f = ANIM[`${g.id}:${v}`] ?? {};
-    return `<article class="ficha"><h4>${esc(l)}</h4><code>${esc(`"${g.id}": { "${g.principal}": "${v}" }`)}</code>
-      <p>${esc(f.cuando ?? '')}</p>${f.ojo ? `<p class="ojo">${esc(f.ojo)}</p>` : ''}</article>`;
+    if (g.id === 'variants') return card(g.id, v, l, '', '');
+    if (inline) return card(g.id, v, label(l, g.id), ingles ? f : f.cuando, f.ojo);
+    return `<article class="ficha"><h3>${esc(label(l, g.id))}</h3><code>${esc(`"${g.id}": { "${g.principal}": "${v}" }`)}</code>
+      <p>${esc(ingles ? f : f.cuando)}</p>${f.ojo ? `<p class="ojo">${esc(f.ojo)}</p>` : ''}</article>`;
   }).join('');
   const tipos = g.tipos.join(', ');
-  const json = g.id === 'variants' ? '"animation": { "variants": [ { "name": "Encima", "trigger": "hover", "props": { "y": -6 } } ] }'
-    : g.id === 'filtroitem' ? '"animation": { "filtroitem": { "cats": "Bodas, Retratos" } }'
+  const json = g.id === 'variants' ? `"animation": { "variants": [ { "name": "${t('Hover','Encima')}", "trigger": "hover", "props": { "y": -6 } } ] }`
+    : g.id === 'filtroitem' ? `"animation": { "filtroitem": { "cats": "${t('Weddings, Portraits','Bodas, Retratos')}" } }`
       : `"animation": { "${g.id}": { "${g.principal}": "${ops[0]?.[0] ?? ''}" } }`;
   secciones.push(`<section class="grupo" id="${id}">
-  <header><p class="sup">Animación · <code>${g.id}</code></p><h2>${esc(g.titulo)}</h2><p class="intro">${esc(ANIM[g.id] ?? '')}</p>
-  <p class="meta">En: ${esc(tipos)}${ajustes.length ? ` · Se ajusta: ${esc(ajustes.join(', '))}` : ''}</p><pre>${esc(json)}</pre></header>
-  ${muestra}
-  ${fichas ? `<div class="fichas">${fichas}</div>` : ''}
+  <header><div class="feature-bar"><p class="sup">${scroll.has(g.id) ? t('Scroll effects','Desplazamiento') : t('Animations','Animaciones')} / <code>${g.id}</code></p>${suggestion(id, label(g.titulo, g.id))}</div><h2>${esc(label(g.titulo, g.id))}</h2><p class="intro">${esc(ANIM[g.id] ?? '')}</p>
+  <details><summary>${inline ? t('Settings','Ajustes') : t('Settings and JSON','Ajustes y JSON')}</summary><p class="meta">${t('Applies to', 'Se aplica a')} · ${esc(tipos)}${ajustes.length ? ` · ${t('Settings', 'Ajustes')} · ${esc(ajustes.join(', '))}` : ''}</p>${inline ? '' : `<pre>${esc(json)}</pre>`}</details></header>
+${mixed ? '' : muestra}${g.id === 'hover' ? `<p class="meta">${t('Hover, tap or use Tab to try each effect.', 'Pasa el ratón, toca el botón o usa Tab para probar cada efecto.')}</p>` : ''}
+${fichas ? `  <h3 class="subtitle">${t("Options","Opciones")} (${options.length})</h3><div class="fichas">${fichas}</div>` : ''}
+${mixed ? `<h3 class="subtitle">${t('On scroll','Al desplazarse')}</h3><p class="meta">${g.id === 'tresd' ? esc(ingles ? ANIM['tresd:scroll'] : ANIM['tresd:scroll'].cuando) : t('Scroll to change the photo’s appearance.', 'Desplázate para cambiar la apariencia de la foto.')}</p>${muestra}` : ''}
 </section>`);
+}
+
+function variantPicker(names, stride = 1) {
+  return `<label class="picker">${t('Variant','Variante')}
+    <select data-stride="${stride}">${names.map(name => `<option>${esc(name)}</option>`).join('')}</select></label>`;
 }
 
 // ---------- extras ----------
 for (const k of EXTRAS_IDS) {
-  const x = EXTRAS[k];
+  const [titulo, que, cuando] = en.EXTRAS[k];
+  const x = ingles ? { titulo, que, cuando, json: es.EXTRAS[k].json.replace('en el padre', 'parent').replace('Tostado en San José', 'Roasted in San José').replace('Hola, quiero reservar', 'Hi, I would like to book') } : es.EXTRAS[k];
   const id = `extra-${k}`;
   indice.extras.push([id, x.titulo]);
+  const picker = k === 'estilos' ? variantPicker(['Editorial', t('Warm','Cálido'), 'Software',
+    t('Construction','Construcción'), t('Veterinary clinic','Veterinaria')], 2) : '';
   const alto = { iconos: 760, marquesina: 620, estilos: 760, fondo: 640, reserva: 640, letras: 640, celda: 520, botones: 520 }[k] ?? 460;
   secciones.push(`<section class="grupo" id="${id}">
-  <header><p class="sup">Extra</p><h2>${esc(x.titulo)}</h2><p class="intro">${esc(x.que)}</p><p class="meta">Cuándo: ${esc(x.cuando)}</p><pre>${esc(x.json)}</pre></header>
-  ${marco(guardarMuestra(`extra-${k}`, muestraExtra(k)), alto, x.titulo)}
+  <header><div class="feature-bar"><p class="sup">${t('Page design','Diseño de página')} / <code>${k}</code></p>${suggestion(id, x.titulo)}</div><h2>${esc(x.titulo)}</h2><p class="intro">${esc(x.que)}</p><p class="meta">${esc(x.cuando)}</p><details><summary>JSON</summary><pre>${esc(x.json)}</pre></details>${picker}</header>
+  ${display(k, guardarMuestra(`extra-${k}`, muestraExtra, k), alto, x.titulo)}
 </section>`);
 }
 
@@ -82,88 +168,91 @@ for (const b of BLOCKS) {
   const vs = Object.keys(b.variants);
   nVariantes += vs.length;
   const id = `bloque-${b.id}`;
-  indice.bloques.push([id, b.label]);
-  const fichas = vs.map((v) => `<article class="ficha"><h4>${esc(b.variants[v].label ?? v)}</h4><code>${esc(`createBlock('${b.id}', '${v}')`)}</code><p>${esc(BLOQUES[`${b.id}:${v}`] ?? '')}</p></article>`).join('');
+  indice.bloques.push([id, label(b.label, b.id)]);
+  const selectable = !['scene','marquesina'].includes(b.id) && vs.length > 1;
+  const picker = selectable ? variantPicker(vs.map(v => label(b.variants[v].label, b.id))) : '';
+  const fichas = vs.map((v) => `<article class="ficha"><h3>${esc(label(b.variants[v].label, b.id))}</h3><code>${esc(`createBlock('${b.id}', '${v}')`)}</code><p>${esc(BLOQUES[`${b.id}:${v}`] ?? '')}</p></article>`).join('');
   secciones.push(`<section class="grupo" id="${id}">
-  <header><p class="sup">Bloque · <code>${b.id}</code>${b.excluidoIA ? ' · no entra en la IA' : ''}</p><h2>${esc(b.label)}</h2><p class="intro">${esc(BLOQUES[b.id] ?? '')}</p><p class="meta">${vs.length} variantes, una debajo de otra en la muestra.</p></header>
-  ${marco(guardarMuestra(`bloque-${b.id}`, muestraBloque(b.id)), 720, b.label)}
-  <div class="fichas">${fichas}</div>
+  <header><div class="feature-bar"><p class="sup">${t('Blocks','Bloques')} / <code>${b.id}</code>${b.excluidoIA ? t(' · add manually', ' · añadir a mano') : ''}</p>${suggestion(id, label(b.label, b.id))}</div><h2>${esc(label(b.label, b.id))}</h2><p class="intro">${esc(BLOQUES[b.id] ?? '')}</p>${picker}</header>
+  ${display(b.id, guardarMuestra(`bloque-${b.id}`, muestraBloque, b.id), 720, label(b.label, b.id))}
+  <h3 class="subtitle">${t('Variants','Variantes')}</h3><div class="fichas">${fichas}</div>
 </section>`);
 }
 
-const nav = (titulo, items) => `<p class="nav-t">${titulo}</p><ul>${items.map(([id, t]) => `<li><a href="#${id}">${esc(t)}</a></li>`).join('')}</ul>`;
+const nav = (titulo, items) => `<details class="category" open><summary>${titulo}<span>${items.length}</span></summary>
+  ${items.map(([id, name]) => `<a href="#${id}">${esc(name)}</a>`).join('\n')}</details>`;
+const guide = t('Editor tools','Herramientas del editor');
+const search = t('Search features','Buscar funciones');
 const html = `<!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Todo lo que hace WebEdiThor · funciones, animaciones y bloques</title>
-<meta name="description" content="Cada animación, bloque y función del editor de landings WebEdiThor, con su muestra viva, cuándo usarla y cómo se escribe.">
+<html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WebEdiThor · ${t('Features and live examples', 'Funciones y ejemplos interactivos')}</title>
+<meta name="description" content="${t('Explore WebEdiThor animations, blocks and editing tools with live examples and JSON snippets.', 'Explora animaciones, bloques y herramientas de WebEdiThor con ejemplos interactivos y fragmentos JSON.')}">
+<link rel="alternate" hreflang="en" href="/features">
+<link rel="alternate" hreflang="es" href="/funciones">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<style>
-:root{--bg:#fafafa;--fg:#111;--sec:#5c5c5c;--linea:#e2e2e2;--tarjeta:#f1f1f1;--acento:#2b5bd7;--titulo:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-a{color:inherit}code,pre{font:13px/1.5 ui-monospace,Consolas,monospace}
-.cab{padding:72px max(24px,calc((100% - 1280px)/2)) 40px;border-bottom:1px solid var(--linea)}
-.cab h1{font:700 clamp(36px,4.6vw,58px)/1.08 var(--titulo);letter-spacing:-.03em;margin:0 0 16px;max-width:900px}
-.cab p{max-width:760px;color:var(--sec);font-size:18px;margin:0 0 10px}
-.cifras{display:flex;flex-wrap:wrap;gap:28px;margin-top:28px}.cifras b{display:block;font:700 32px/1 var(--titulo);letter-spacing:-.02em;color:var(--fg)}.cifras span{color:var(--sec);font-size:14px}
-.cuerpo{display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px;padding:0 max(24px,calc((100% - 1280px)/2))}
-nav{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:32px 0;scrollbar-width:thin}
-nav ul{list-style:none;margin:0 0 20px;padding:0}nav li a{display:block;padding:3px 0;color:var(--sec);text-decoration:none;font-size:14px}nav li a:hover{color:var(--fg)}
-.nav-t{margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--acento)}
-.grupo{padding:56px 0;border-bottom:1px solid var(--linea);scroll-margin-top:12px}
-.sup{margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--acento)}
-.grupo h2{font:700 34px/1.15 var(--titulo);letter-spacing:-.025em;margin:0 0 12px}.intro{max-width:760px;margin:0 0 8px;font-size:17px}
-.meta{color:var(--sec);font-size:14px;margin:0 0 12px;max-width:900px}
-pre{margin:0 0 20px;padding:12px 14px;background:#16181d;color:#e6e8ee;border-radius:6px;overflow:auto;white-space:pre-wrap}
-.muestra{margin:0 0 20px;border:1px solid var(--linea);background:#fff;border-radius:8px;overflow:hidden}
-.muestra-barra{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;border-bottom:1px solid var(--linea);font-size:13px;color:var(--sec)}
-.muestra-barra button{font:inherit;color:var(--fg);background:none;border:0;cursor:pointer;padding:0 8px 0 0}.muestra-barra a{text-decoration:none;color:var(--fg)}
-.muestra iframe{display:block;width:100%;border:0}
-.fichas{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.ficha{padding:16px 18px;background:#fff;border:1px solid var(--linea);border-radius:8px}.ficha h4{margin:0 0 6px;font:600 17px/1.3 var(--titulo)}
-.ficha code{display:block;color:var(--sec);font-size:12px;margin-bottom:8px;word-break:break-word}.ficha p{margin:0;font-size:14px}.ficha .ojo{margin-top:8px;color:#8a5a12}
-.nota{color:var(--sec)}
-.guia{padding:32px 0;border-bottom:1px solid var(--linea)}.guia h2{font:700 26px/1.2 var(--titulo);margin:0 0 16px}.guia h3{font:700 17px/1.3 var(--titulo);margin:14px 0 4px}.guia p{margin:0;max-width:760px}
-.pie{padding:40px max(24px,calc((100% - 1280px)/2));color:var(--sec);font-size:14px}
-@media (max-width:860px){.cuerpo{grid-template-columns:1fr}nav{position:static;max-height:none;padding:24px 0 0}nav ul{display:flex;flex-wrap:wrap;gap:4px 14px}}
-</style></head><body>
-<header class="cab">
-  <p class="sup">WebEdiThor · editor visual de landings</p>
-  <h1>Todo lo que hace el editor, con su muestra viva</h1>
-  <p>Cada animación con todas sus opciones, cada bloque con todas sus variantes y cada extra. Las muestras son páginas exportadas por el propio editor, sin retoques: lo que ves es lo que sale.</p>
-  <p>Para cada cosa: cuándo pega, con qué cuidado y cómo se escribe en el JSON de la página. Cada muestra va vestida como un negocio distinto (clínica, constructora, gimnasio…): el aspecto es solo ropa, lo que se enseña es la función.</p>
-  <div class="cifras"><div><b>${GRUPOS_ANIM.length}</b><span>grupos de animación</span></div><div><b>${nOpciones}</b><span>opciones de animación</span></div><div><b>${BLOCKS.length}</b><span>bloques</span></div><div><b>${nVariantes}</b><span>variantes de bloque</span></div><div><b>${EXTRAS_IDS.length}</b><span>extras</span></div><div><b>${Object.keys(ICONOS).length}</b><span>iconos</span></div></div>
-</header>
-<div class="cuerpo">
-<nav aria-label="Índice"><ul><li><a href="#probar">Probar en el editor</a></li></ul>${nav('Animaciones', indice.anim)}${nav('Extras', indice.extras)}${nav('Bloques', indice.bloques)}</nav>
+<link rel="stylesheet" href="/features/catalog.css">
+<style>${rules(GRUPOS_ANIM, opcionesDe)}</style>
+<noscript><style>.stage .fx,.stage .fx i{animation:none!important}[data-play]{display:none}</style></noscript>
+<script defer src="/features/catalog.js"></script>
+</head><body>
+<header class="top"><div>
+  <a class="brand" href="${t('/en/','/')}"><img src="/favicon.svg" alt="" width="30" height="30">WebEdiThor</a>
+  <h1>${t('Features','Funciones')}</h1>
+  <a class="lang" href="${t('/funciones', '/features')}" lang="${t('es','en')}">${t('Español', 'English')}</a>
+  <a class="editor" href="/editor">${t('Open editor','Abrir editor')}${arrow}</a>
+</div></header>
+<div class="layout">
+<aside>
+<button hidden class="toggle" aria-expanded="false" aria-controls="directory">${icon('M3 6h18M3 12h18M3 18h18')}${t('Browse features','Explorar funciones')}</button>
+<div id="directory">
+  <label hidden class="search">${icon('M17 17l5 5M19 11a8 8 0 1 1-16 0 8 8 0 1 1 16 0')}<input type="search" placeholder="${search}" aria-label="${search}"><kbd>/</kbd></label>
+  <nav aria-label="${t('Features','Funciones')}">
+    ${nav(t('Animations','Animaciones'), indice.anim)}
+    ${nav(t('Scroll effects','Desplazamiento'), indice.scroll)}
+    ${nav(t('Blocks','Bloques'), indice.bloques)}
+    ${nav(t('Page design','Diseño de página'), indice.extras)}
+    ${nav(guide, Object.entries(GUIA).map(([id,entry]) => ['editor-'+id,entry[lang][0]]))}
+    <p role="status" hidden>${t('No matches. Try a shorter term.', 'Sin resultados. Prueba con menos palabras.')}</p>
+  </nav>
+  <div class="requests">
+    ${suggestion()}
+    <a class="proposal" href="${issues}?q=is%3Aissue%20label%3Aenhancement" target="_blank" rel="noopener">${t('Browse requests','Ver propuestas')}${arrow}</a>
+  </div>
+</div>
+</aside>
 <main>
-<section class="guia" id="probar">
-  <h2>Probar en el editor</h2>
-  <h3>Editar y exportar</h3>
-  <p>Usa Tab para recorrer Capas y Enter para seleccionar un elemento. Abre Vista previa y elige Móvil para probar a 390 px. Guarda el JSON si quieres volver a editar y exporta el HTML para abrir la página aparte.</p>
-  <h3>Generar varias páginas con una hoja</h3>
-  <p>Abre una página que sirva de plantilla y ve a Archivo → Páginas en masa → Subir hoja. Conecta los encabezados con el contenido de la plantilla y revisa las vistas previas de varias filas. Descarga el ZIP y abre los HTML. Puedes exportar hasta 500 páginas por ZIP.</p>
-  <h3>Comprobar el movimiento</h3>
-  <p>Usa Repetir para volver a ver una entrada. Para <a href="#anim-historia">historias</a>, parallax y escenas, desplázate dentro de la muestra o ábrela aparte. Si activas «Reducir movimiento» en el sistema, vuelve a abrir la vista previa o recarga el HTML para comprobar cómo se lee la página.</p>
-</section>
 ${secciones.join('\n')}
+<section class="grupo" id="probar">
+  <p class="sup">WebEdiThor</p><h2>${guide}</h2>
+  ${Object.entries(GUIA).map(([id,entry]) => {
+    const [title,body] = entry[lang];
+    return `<article class="guide" id="editor-${id}"><h3>${esc(title)}</h3><p>${esc(body)}</p>${suggestion('editor-' + id, title)}</article>`;
+  }).join('\n')}
+</section>
+<div class="pager" hidden><a></a><a></a></div>
 </main>
 </div>
-<footer class="pie">Generado del código de WebEdiThor: si el editor gana una opción, aparece aquí. <a href="/editor">Abrir el editor</a> · <a href="/">Inicio</a></footer>
-<script>document.querySelectorAll('[data-repetir]').forEach(function(b){b.addEventListener('click',function(){var f=b.closest('.muestra').querySelector('iframe');f.src=f.src})})</script>
+${runtime}${componentRuntime(lang)}
 </body></html>
 `;
 
-archivos.set('index.html', html);
-const resumen = `${GRUPOS_ANIM.length} grupos (${nOpciones} opciones), ${BLOCKS.length} bloques (${nVariantes} variantes), ${EXTRAS_IDS.length} extras`;
+archivos.set(t('features/index.html','funciones/index.html'), html);
+return `${GRUPOS_ANIM.length} grupos (${nOpciones} opciones), ${BLOCKS.length} bloques (${nVariantes} variantes), ${EXTRAS_IDS.length} extras`;
+}
+// Preserve legacy direct demo links even for groups that now render inline.
+for (const id of INLINE) if (id !== 'tresd' && id !== 'variants') archivos.set('funciones/demos/' + id + '.html', exportHTML(normalizePage(muestraAnim(id))));
+const resumen = render('en');
+render('es');
 return { archivos, resumen };
 }
 
 // escribir (la carpeta de muestras se rehace entera: una muestra que ya no existe no se queda colgada)
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { archivos, resumen } = construirCatalogo();
-  rmSync(`${SALIDA}/demos`, { recursive: true, force: true });
-  mkdirSync(`${SALIDA}/demos`, { recursive: true });
+  rmSync(`${SALIDA}/funciones/demos`, { recursive: true, force: true });
+  mkdirSync(`${SALIDA}/funciones/demos`, { recursive: true });
+  mkdirSync(`${SALIDA}/features`, { recursive: true });
   for (const [ruta, contenido] of archivos) writeFileSync(`${SALIDA}/${ruta}`, contenido);
   const kb = [...archivos.values()].reduce((t, h) => t + h.length, 0) / 1024;
-  console.log(`Catálogo: ${resumen} → ${SALIDA}/ (${archivos.size - 1} muestras, ${Math.round(kb)} KB)`);
+  console.log(`Catálogo: ${resumen} → ${SALIDA}/ (${archivos.size - 2} muestras, ${Math.round(kb)} KB)`);
 }

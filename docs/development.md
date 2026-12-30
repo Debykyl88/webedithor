@@ -65,6 +65,14 @@ Change the source first. Regenerate only the outputs affected by the change and 
 | Page schema, styles or animation options | `npm run gen:referencia` | [JSON reference](referencia-json.md) |
 | Blocks, variants or plan instructions | `npm run gen:guia-ia` | [English guide](guia-ia.en.md), [Spanish guide](guia-ia.md) and [example plan](plan-ejemplo.json) |
 | Built-in template JSON | `npm run gen:plantillas` | [Bundled templates](../src/plantillas/plantillas-data.js) |
-| Catalog examples, blocks or effects | `npm run gen:funciones` | [Catalog output](../public/funciones) and [coverage checks](../tests/funciones.mjs) |
+| Catalog examples, blocks or effects | `npm run gen:funciones` | [English index](../public/features/index.html), [Spanish index and demos](../public/funciones) and [coverage checks](../tests/funciones.mjs) |
 
-For a catalog change, edit the [descriptions](../tools/funciones-fichas.mjs) and [demo definitions](../tools/funciones-demos.mjs) as needed. Run `node tests/funciones.mjs` after regeneration.
+### Feature catalog
+
+Edit the [English descriptions](../tools/funciones-en.mjs), [Spanish descriptions](../tools/funciones-fichas.mjs) or [bilingual editor guides](../tools/funciones-editor.mjs). The [generator](../tools/gen-funciones.mjs) combines them with the editor registries. Keep section IDs stable so links in GitHub issues continue to work.
+
+The [inline cards](../tools/funciones-inline.mjs) and [interactive components](../tools/funciones-components.mjs) reuse the editor's animation code. [Demo definitions](../tools/funciones-demos.mjs) provide the exported examples. [English instructions](../tools/funciones-instructions.mjs) translate the controls and guidance while preserving sample business copy.
+
+Run `npm run gen:funciones` followed by `node tests/funciones.mjs`. Serve the site over HTTP to check both languages. The shared [stylesheet](../public/features/catalog.css) and [navigation script](../public/features/catalog.js) are maintained directly. The two index files and the demo directory are generated.
+
+The proposal links use the `kind` and `feature` fields in the [GitHub issue form](../.github/ISSUE_TEMPLATE/feature_request.yml). Changing the field IDs or dropdown choices also requires updating the links and tests.

@@ -15,6 +15,10 @@ import { ANIM, BLOQUES, EXTRAS } from '../tools/funciones-fichas.mjs';
 import { opcionesDe, EXTRAS_IDS, GRUPOS_CON_MUESTRA, COMPARTE, muestraAnim, muestraExtra, muestraBloque } from '../tools/funciones-demos.mjs';
 import { construirCatalogo } from '../tools/gen-funciones.mjs';
 
+import * as en from '../tools/funciones-en.mjs';
+import { GUIA } from '../tools/funciones-editor.mjs';
+import { INLINE, optionsForCards } from '../tools/funciones-inline.mjs';
+
 let ok = 0;
 const v = (c, m) => { assert.ok(c, m); ok++; console.log('OK   ' + m); };
 
@@ -44,11 +48,105 @@ v(!sinEnsenar.length, `cada clave propia de estilo sale en algún extra${sinEnse
 
 // 3) al día
 const { archivos } = construirCatalogo();
-const viejos = [...archivos].filter(([ruta, c]) => !existsSync(`public/funciones/${ruta}`) || readFileSync(`public/funciones/${ruta}`, 'utf8').replace(/\r\n/g, '\n') !== c.replace(/\r\n/g, '\n')).map(([r]) => r);
-const colgados = readdirSync('public/funciones/demos').filter((f) => !archivos.has(`demos/${f}`));
+const viejos = [...archivos].filter(([ruta, c]) => !existsSync(`public/${ruta}`) || readFileSync(`public/${ruta}`, 'utf8').replace(/\r\n/g, '\n') !== c.replace(/\r\n/g, '\n')).map(([r]) => r);
+const colgados = readdirSync('public/funciones/demos').filter((f) => !archivos.has(`funciones/demos/${f}`));
 v(!viejos.length && !colgados.length, `public/funciones está al día (${archivos.size} archivos)${viejos.length || colgados.length ? ': corre npm run gen:funciones (' + [...viejos, ...colgados].slice(0, 5).join(', ') + ')' : ''}`);
-const index = archivos.get('index.html');
-v([...archivos.keys()].filter((r) => r.startsWith('demos/')).every((r) => index.includes(`src="${r}"`)), 'cada muestra tiene su marco en el índice');
+for (const [key, entries] of Object.entries({ ANIM, BLOQUES, EXTRAS })) {
+  assert.deepEqual(Object.keys(en[key]).sort(), Object.keys(entries).sort(), key);
+  v(Object.values(en[key]).every(entry => key === 'EXTRAS'
+    ? entry.length === 3 && entry.every(text => text.trim())
+    : typeof entry === 'string' && entry.trim()), key + ' completo en inglés');
+}
+const rutas = JSON.parse(readFileSync('vercel.json', 'utf8')).rewrites;
+const form = readFileSync('.github/ISSUE_TEMPLATE/feature_request.yml', 'utf8');
+for (const field of ['kind','feature']) assert.match(form, new RegExp('^    id: ' + field + '$', 'm'));
+const issues = 'https://github.com/m3nt41/webedithor/issues';
+const demos = [...archivos.keys()].filter(r => r.startsWith('funciones/demos/') && !r.endsWith('-en.html'));
+assert.equal(demos.length, GRUPOS_CON_MUESTRA.length + BLOCKS.length + EXTRAS_IDS.length);
+for (const [lang, ruta] of [['en', '/features'], ['es', '/funciones']]) {
+  const previews = ['historia','parallax','scene','scrolllink','tresd','variants','extra-waFlotante','extra-fijo','extra-scrollSuave','bloque-scene'];
+  const key = r => r.split('/').pop().replace(/(-en)?\.html$/, '');
+  const muestras = demos.filter(r => previews.includes(key(r)) ||
+    (/^(bloque|extra)-/.test(key(r)) && !key(r).endsWith('marquesina'))).map(r => {
+    const translated = r.replace('.html', '-en.html');
+    return lang === 'en' && archivos.has(translated) ? translated : r;
+  }).sort();
+  const destino = rutas.find(r => r.source === ruta)?.destination;
+  assert.equal(destino, ruta + '/index.html');
+  const html = archivos.get(destino.slice(1));
+  assert.ok(html.includes(`<html lang="${lang}">`));
+  assert.doesNotMatch(html, /undefined|\[object Object\]/);
+  const ids = [...html.matchAll(/ id="([^"]+)"/g)].map(m => m[1]);
+  const menu = html.match(/<nav[^>]*>([\s\S]*?)<\/nav>/)[1];
+  const links = [...menu.matchAll(/href="#([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(links.sort(), ids.filter(id => /^(anim|bloque|extra|editor)-/.test(id)).sort());
+  const catalog = 'https://webedithor.m3nt41.com' + ruta;
+  const readme = readFileSync(lang === 'en' ? 'README.md' : 'README.es.md', 'utf8');
+  assert.ok(readme.includes(`href="${catalog}"`));
+  const proposals = [...html.matchAll(/<a class="proposal" href="([^"]+)"/g)]
+    .map(([,href]) => new URL(href.replaceAll('&amp;', '&')));
+  const targets = [];
+  let newIdeas = 0, browse = 0;
+  for (const url of proposals) {
+    const params = url.searchParams;
+    if (url.origin + url.pathname === issues) {
+      assert.equal(params.get('q'), 'is:issue label:enhancement');
+      browse++;
+      continue;
+    }
+    assert.equal(url.origin + url.pathname, issues + '/new');
+    assert.equal(params.get('template'), 'feature_request.yml');
+    const kind = params.get('kind');
+    assert.ok(form.includes('        - ' + kind));
+    if (kind === 'New feature') {
+      assert.ok(!params.has('feature'));
+      newIdeas++;
+      continue;
+    }
+    assert.equal(kind, 'Improve an existing feature');
+    const [title, link] = params.get('feature').split(' · ');
+    assert.ok(title && link.startsWith(catalog + '#'));
+    targets.push(new URL(link).hash.slice(1));
+  }
+  assert.equal(newIdeas, 1);
+  assert.equal(browse, 1);
+  assert.deepEqual(targets.sort(), links);
+  v(true, ruta + ' conecta el README, las propuestas nuevas y las mejoras de ' + targets.length + ' fichas');
+  assert.equal(html.match(/<template><iframe /g)?.length, muestras.length);
+  for (const id of INLINE) {
+    const section = html.split(`id="anim-${id}">`)[1].split('</section>')[0];
+    assert.equal(section.includes('<iframe'), previews.includes(id));
+    const group = GRUPOS_ANIM.find(g => g.id === id);
+    const options = optionsForCards(group, opcionesDe(group), lang === 'en');
+    assert.equal(section.match(/class="stage"/g)?.length, options.length);
+    for (const [effect] of options) assert.ok(section.includes('fx-' + id + '-' + effect));
+  }
+  for (const id of ['carrusel','mazo','filtro','acordeon','pestanas','marquesina','marquesina-block']) {
+    assert.ok(html.includes(`data-component="${id}"`), id);
+  }
+  if (lang === 'en') {
+    for (const r of muestras) assert.doesNotMatch(archivos.get(r), /Baja con el scroll|Baja dentro de la muestra|Pulsa Tab|Mueve el ratón|Arrástralos|Haz clic y mantén/);
+  }
+  v(true, ruta + ' muestra cada efecto integrado sin iframe y con instrucciones localizadas');
+  for (const asset of ['catalog.css', 'catalog.js']) {
+    assert.ok(html.includes(`"/features/${asset}"`) && existsSync('public/features/' + asset));
+  }
+  v(true, ruta + ' incluye cada ficha una vez en el índice y carga las muestras bajo demanda');
+  assert.equal(ids.length, new Set(ids).size);
+  for (const [,id] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.includes(id), id);
+  for (const [key, entry] of Object.entries(GUIA)) {
+    assert.ok(ids.includes('editor-' + key) && entry[lang].every(text => text.trim()), key);
+  }
+  for (const suffix of ['', '/', '/index.html']) {
+    const base = new URL(ruta + suffix, 'https://webedithor.m3nt41.com');
+    for (const pattern of [/<iframe src="([^"]+)"/g, /<a href="([^"]+)" target="_blank"/g]) {
+      const links = [...html.matchAll(pattern)].map(([,path]) => new URL(path, base).pathname.slice(1));
+      const expected = pattern.source.startsWith('<a') ? muestras.filter(r => previews.includes(key(r))) : muestras;
+      assert.deepEqual(links.sort(), expected, base.href);
+    }
+  }
+  v(true, ruta + ' tiene guía, anclas y muestras válidas con y sin barra final');
+}
 
 // 4) muestras sin pérdidas al normalizar (comparando valor a valor, no el contador)
 const plano = (o, p = '', out = {}) => { if (o && typeof o === 'object') { for (const [k, x] of Object.entries(o)) plano(x, p ? `${p}.${k}` : k, out); } else out[p] = o; return out; };

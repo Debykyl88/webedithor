@@ -10,6 +10,7 @@
 <p align="center">
   <strong><a href="https://webedithor.m3nt41.com/editor">Open editor</a></strong> &nbsp;·&nbsp;
   <a href="https://webedithor.m3nt41.com/home/barva.html">Live example</a> &nbsp;·&nbsp;
+  <a href="https://webedithor.m3nt41.com/features">Features</a> &nbsp;·&nbsp;
   <a href="docs/README-completo.md">Documentation</a> &nbsp;·&nbsp;
   <a href="cli/README.md">CLI</a> &nbsp;·&nbsp;
   <a href=".github/CONTRIBUTING.md">Contributing</a> &nbsp;·&nbsp;
@@ -59,6 +60,8 @@ Preview, the export button and the CLI share one HTML generator. It embeds style
 
 ## Community
 
-If something gets in the way, [open an issue](https://github.com/m3nt41/webedithor/issues/new/choose) and tell me what you were trying to edit, preview, or export. Reports in English or Spanish are welcome.
+Explore the [feature catalog](https://webedithor.m3nt41.com/features) and choose **Suggest an improvement** on any feature. For a new idea, [browse existing requests](https://github.com/m3nt41/webedithor/issues?q=is%3Aissue%20label%3Aenhancement) or [suggest a feature](https://github.com/m3nt41/webedithor/issues/new?template=feature_request.yml&kind=New%20feature).
+
+[Report a bug](https://github.com/m3nt41/webedithor/issues/new?template=bug_report.yml) or share an idea in English or Spanish.
 
 [Website](https://webedithor.m3nt41.com/) · [WebEdiThor Arena](https://github.com/m3nt41/Arena-WebEdiThor-competition) · [MIT license](LICENSE)

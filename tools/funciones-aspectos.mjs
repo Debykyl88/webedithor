@@ -16,7 +16,7 @@ const foto = (id, w = 900) => `https://images.unsplash.com/photo-${id}?w=${w}&q=
 // fotos por sector (comprobadas una a una: existen y son lo que dicen)
 const F = {
   pasillo: '1497366216548-37526070297c', torres: '1486406146926-c627a92ad1ab', obra: '1504307651254-35680f356dfd', laboratorio: '1581091226825-a6a2a5aee158',
-  medico: '1576091160399-112ba8d25d1d', recepcion: '1519494026892-80bbd2d6fd0d', dentista: '1606811971618-4486d14f3f99', llaves: '1560518883-ce09059eeffa',
+  medico: '1576091160399-112ba8d25d1d', recepcion: '1519494026892-80bbd2d6fd0d', llaves: '1560518883-ce09059eeffa',
   casa: '1600585154340-be6161a56a0c', pesas: '1517836357463-d25dfeac3438', gimnasio: '1534438327276-14e5300c3a48', planos: '1503387762-592deb58ef4e',
   edificio: '1487958449943-2429e8be8625', tienda: '1441986300917-64674bd600d8', flores: '1490750967868-88aa4486c946', gato: '1518791841217-8f162f1e1131',
   perro: '1587300003388-59208cc962cb', firma: '1454165804606-c3d57bc86b40', equipo: '1521737604893-d14cc237f11d', charla: '1556761175-5973dc0f32e7',
@@ -25,7 +25,7 @@ const F = {
   platos: '1504674900247-0877df9cc836', restaurante: '1414235077428-338989a2e8c0', abdominales: '1571019613454-1cb2f99b2d8b', yoga: '1544367567-0f2fcb009e0b',
   globos: '1530103862676-de8c9debad1d', huerto: '1416879595882-3373a0480b5b', guantes: '1585421514738-01798e348b17', consultorio: '1629909613654-28e377c37b09',
   radiografia: '1588776814546-1ffcf47267a5', choque: '1600880292203-757bb62b4baf', retrato1: '1507003211169-0a1dd7228f2d', retrato2: '1494790108377-be9c29b29330',
-  portatil: '1517245386807-bb43f82c33c4', oficina: '1497215728101-856f4ea42174', aula: '1509062522246-3755977927d7', salon: '1513694203232-719a280e022f',
+  portatil: '1517245386807-bb43f82c33c4', oficina: '1497215728101-856f4ea42174', pintura: '1513364776144-60967b0f800f', salon: '1513694203232-719a280e022f',
   cocinando: '1556909114-f6e7ad7d3136', cocina: '1484154218962-a197022b5858', tablero: '1531403009284-440f080d1e12', panel: '1460925895917-afdab827c52f',
   graficas: '1551288049-bebda4e38f71',
 };
@@ -41,7 +41,7 @@ export const ASPECTOS = [
     c: { bg: '#ffffff', bg2: '#eef5f6', ink: '#0d2b33', muted: '#4a6670', line: '#d3e3e6', dark: '#0d3b45', dark2: '#134a56', onDark: '#f2fafb', mutedDark: '#a9c6cc', lineDark: '#2a5c67', accent: '#0e7c6b', onAccent: '#ffffff', accentDark: '#5fd3bf' },
     t: '"Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif', peso: '600', ls: '-0.015em',
     radio: { boton: '10px', tarjeta: '16px', foto: '14px' }, btnClaro: 'accent',
-    fotos: [F.consultorio, F.dentista, F.recepcion, F.radiografia, F.guantes, F.medico, F.retrato2, F.retrato1], iconos: ['heart', 'shield', 'calendar', 'phone', 'check', 'user'],
+    fotos: [F.consultorio, F.pasillo, F.recepcion, F.radiografia, F.guantes, F.medico, F.retrato2, F.retrato1], iconos: ['heart', 'shield', 'calendar', 'phone', 'check', 'user'],
     textos: {
       boton: 'Pedir cita', enlace: 'Ver tratamientos', items: ['Limpieza', 'Ortodoncia', 'Implantes', 'Blanqueamiento', 'Endodoncia', 'Revisión'], cats: ['Adultos', 'Niños', 'Estética'],
       preguntas: [['¿Atienden urgencias?', 'Sí, de lunes a sábado hasta las 20:00.'], ['¿Trabajan con seguros?', 'Con INS y las principales aseguradoras privadas.'], ['¿Cuánto dura una limpieza?', 'Unos 40 minutos, con revisión incluida.']],
@@ -139,7 +139,7 @@ export const ASPECTOS = [
     c: { bg: '#f3f7ff', bg2: '#e2ebff', ink: '#22195c', muted: '#554d8a', line: '#cddbf9', dark: '#4a2fe0', dark2: '#5b3df5', onDark: '#ffffff', mutedDark: '#e0d9ff', lineDark: '#7a63f7', accent: '#ff5a4e', onAccent: '#22195c', accentDark: '#ffb3ad' },
     t: '"Segoe UI Black", "Arial Black", system-ui, sans-serif', peso: '900', ls: '-0.02em',
     radio: { boton: '999px', tarjeta: '28px', foto: '24px' }, btnClaro: 'dark',
-    fotos: [F.aula, F.globos, F.flores, F.huerto], iconos: ['star', 'sun', 'music', 'palette', 'heart', 'sparkles'],
+    fotos: [F.pintura, F.globos, F.flores, F.huerto], iconos: ['star', 'sun', 'music', 'palette', 'heart', 'sparkles'],
     textos: {
       boton: 'Agendar visita', enlace: 'Ver niveles', items: ['Maternal', 'Prekínder', 'Kínder', 'Arte', 'Música', 'Huerta'], cats: ['2 a 3 años', '4 años', '5 años'],
       preguntas: [['¿Hasta qué hora es el horario?', 'De 7:00 a 17:30, con almuerzo incluido.'], ['¿Cuántos niños por grupo?', 'Doce, con dos maestras.'], ['¿Dan clases en inglés?', 'Media jornada en inglés desde prekínder.']],

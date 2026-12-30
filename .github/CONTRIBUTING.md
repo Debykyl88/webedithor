@@ -7,10 +7,14 @@ Issues and PRs can be written in **English or Spanish**.
 ## Ways to help
 
 - 🐞 **Report a bug**: use the bug template. Say which browser you saw it in (Firefox and Chrome behave differently here) and, if you can, attach the page JSON (**Save JSON**).
-- 💡 **Suggest a feature**: open an issue first. The animation list in [`FEATURES.md`](../FEATURES.md) is the official scope and is curated by the maintainer, so changes to it are discussed before any code.
+- **Suggest a feature** through the [catalog](https://webedithor.m3nt41.com/features). Choose **Suggest an improvement** on an existing feature or **Suggest a feature** in the sidebar. [Check existing requests](https://github.com/m3nt41/webedithor/issues?q=is%3Aissue%20label%3Aenhancement) before opening a new one. The maintainer curates [`FEATURES.md`](../FEATURES.md) and discusses scope changes before implementation.
 - 🧱 **Add a block variant**: the easiest contribution. See [Adding things](#adding-things).
 - 🎬 **Add or improve an animation**: one module per animation in `src/animations/`.
 - 📝 **Docs, translations and tests** are always welcome.
+
+## How we review proposals
+
+When reviewing a suggestion, we check whether an existing option could cover the use case, how it would work on desktop and mobile, and whether it changes the page JSON or the exported HTML. For motion, we also consider reduced motion, browser performance and whether CSS alone can implement the effect. A concrete example is enough to start the discussion.
 
 ## Setup
 

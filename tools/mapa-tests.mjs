@@ -209,8 +209,14 @@ export const MAPA = {
   'tools/funciones-demos.mjs': ['funciones'],
   'tools/funciones-fichas.mjs': ['funciones'],
   'tools/funciones-aspectos.mjs': ['funciones'],
+  'tools/funciones-components.mjs': ['funciones'],
+  'tools/funciones-inline.mjs': ['funciones'],
+  'tools/funciones-instructions.mjs': ['funciones'],
+  'tools/funciones-en.mjs': ['funciones'],
+  'tools/funciones-editor.mjs': ['funciones'],
+  'public/features/': ['funciones'],
   'public/funciones/': ['funciones'],
-  'vercel.json': NINGUNO,    // solo configura el despliegue de la demo (webedithor.m3nt41.com); no cambia el editor
+  'vercel.json': ['funciones'], // rutas públicas del catálogo
 
   // ---- Datos generados que algún test lee ----
   'docs/guia-ia.md': ['plan-ia', 'plan-ia-ui'],
