@@ -8,7 +8,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const BIN = fileURLToPath(new URL('../bin/webedithor.js', import.meta.url));
+// El mismo conjunto de pruebas sirve para el código fuente y para el .tgz instalado.
+const BIN = process.env.WEBEDITHOR_TEST_BIN || fileURLToPath(new URL('../bin/webedithor.js', import.meta.url));
 const run = (args, opts = {}) => spawnSync(process.execPath, [BIN, ...args], { encoding: 'utf8', ...opts });
 const carpeta = () => mkdtempSync(join(tmpdir(), 'webedithor-cli-'));
 const limpiar = (d) => rmSync(d, { recursive: true, force: true });
@@ -34,7 +35,10 @@ function paginaMala() {
 }
 
 test('help, version y comandos desconocidos', () => {
-  assert.equal(run(['--version']).status, 0);
+  const version = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
+  const result = run(['--version']);
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout.trim(), version);
   const ayuda = run(['--help']);
   assert.equal(ayuda.status, 0);
   for (const c of ['create', 'dev', 'plan', 'check', 'audit', 'export', 'publish']) assert.match(ayuda.stdout, new RegExp(c));
@@ -171,6 +175,38 @@ test('export: produce un HTML completo igual al del exportador del editor', asyn
   } finally { limpiar(d); }
 });
 
+test('export y publish conservan el scroll adaptativo y la pausa de la marquesina', async () => {
+  const { createPage, createBlock } = await import('../src/lib/editor.js');
+  const d = carpeta();
+  try {
+    for (const [mode, story, enabled, firefoxOnly] of [
+      [undefined, false, false, false],
+      [undefined, true, true, true],
+      [false, true, false, false],
+      [true, false, true, false],
+    ]) {
+      const page = createPage();
+      delete page.content.smoothScroll;
+      if (mode !== undefined) page.content.smoothScroll = mode;
+      if (story) page.children.push(createBlock('scene', 'apiladas'));
+      page.children.push(createBlock('marquesina', 'cintaClaro'));
+      const input = join(d, 'page.json');
+      const out = join(d, 'page.html');
+      const site = join(d, 'site-' + mode + '-' + story);
+      writeFileSync(input, JSON.stringify({ app: 'editor-landings', version: 1, page }));
+      const result = run(['export', input, '-o', out]);
+      assert.equal(result.status, 0, result.stderr);
+      const html = readFileSync(out, 'utf8');
+      assert.equal(html.includes('html.lenis'), enabled);
+      assert.equal(html.includes("navigator.userAgent.includes('Firefox/')"), firefoxOnly);
+      assert.match(html, /@media \(hover:hover\) and \(pointer:fine\)\{[^{}]+:hover>\.mq-p\{animation-play-state:paused/);
+      const published = run(['publish', input, '--out', site]);
+      assert.equal(published.status, 0, published.stderr);
+      assert.equal(readFileSync(join(site, 'index.html'), 'utf8'), html);
+    }
+  } finally { limpiar(d); }
+});
+
 test('audit: una plantilla recién creada no tiene errores', () => {
   const d = carpeta();
   try {
@@ -251,7 +287,9 @@ test('dev: sirve el editor en 127.0.0.1 y nada más', async () => {
   const editor = join(d, 'editor.html');
   writeFileSync(editor, '<!doctype html><title>fake editor</title>');
   const puerto = 20000 + Math.floor(Math.random() * 20000);
-  const hijo = spawn(process.execPath, [BIN, 'dev', '--port', String(puerto)], { env: { ...process.env, WEBEDITHOR_EDITOR: editor } });
+  const env = { ...process.env, WEBEDITHOR_EDITOR: editor };
+  if (process.env.WEBEDITHOR_TEST_BIN) delete env.WEBEDITHOR_EDITOR;
+  const hijo = spawn(process.execPath, [BIN, 'dev', '--port', String(puerto)], { env });
   try {
     await new Promise((ok, mal) => {
       const t = setTimeout(() => mal(new Error('dev no arrancó')), 8000);
@@ -260,7 +298,8 @@ test('dev: sirve el editor en 127.0.0.1 y nada más', async () => {
     });
     const ok = await fetch(`http://127.0.0.1:${puerto}/`);
     assert.equal(ok.status, 200);
-    assert.match(await ok.text(), /fake editor/);
+    const expected = process.env.WEBEDITHOR_TEST_BIN ? new URL('../../dist/editor.html', import.meta.url) : editor;
+    assert.ok(Buffer.from(await ok.arrayBuffer()).equals(readFileSync(expected)), 'dev sirve el editor esperado');
     assert.equal((await fetch(`http://127.0.0.1:${puerto}/package.json`)).status, 404);
   } finally { hijo.kill(); limpiar(d); }
 });

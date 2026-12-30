@@ -1,15 +1,19 @@
 # webedithor CLI
 
-A companion for the [WebEdiThor](../README.md) visual editor and for agents and scripts that work with its editable JSON. The package is named [`webedithor`](https://www.npmjs.com/package/webedithor) on npm.
+A companion for the [WebEdiThor](https://github.com/m3nt41/webedithor) visual editor and for agents and scripts that work with its editable JSON. The package is named [`webedithor`](https://www.npmjs.com/package/webedithor) on npm.
 
 No runtime dependencies: just Node.js 20.19+. The package bundles the editor's plan importer, validator, blocks and exporter, along with the compiled editor in English and Spanish for `dev`.
+
+## What's new in 0.9.0
+
+The bundled editor includes the updated canvas, direct resizing, drag-and-drop imports and the Candela template. Both `export` and `publish` use adaptive scrolling and the updated marquee behavior. See the [changelog](https://github.com/m3nt41/webedithor/blob/main/cli/CHANGELOG.md) and [interactive feature catalog](https://webedithor.m3nt41.com/features).
 
 ## Try it
 
 ```bash
 npx webedithor create my-site --template landing
 cd my-site
-npx webedithor dev                        # opens the visual editor
+npx webedithor dev --open                 # press Ctrl+C to stop the server
 npx webedithor check page.json           # what the editor would drop, and why
 npx webedithor audit page.json
 npx webedithor export page.json -o dist/index.html
@@ -33,7 +37,7 @@ node cli/bin/webedithor.js create my-site --template landing
 | `create <folder> [--template minimal\|landing\|local] [--style editorial\|calido]` | Creates a project folder with a `page.json` built from the editor's own blocks, a short README and a `.gitignore`. Refuses to touch a folder that already has files. `--list` shows the templates. |
 | `dev [--port 5180] [--open]` | Serves the compiled editor (bundled in the package) at `http://127.0.0.1:<port>`. Serves that one file and nothing else. |
 | `plan <plan.json> [-o page.json] [--strict]` | Converts an AI plan to editable JSON using the editor's importer. Available from v0.8.0. See [From an AI plan to HTML](#from-an-ai-plan-to-html). |
-| `check <page.json> [--json] [--strict]` | Validates a page JSON written by hand or by an AI: says what the editor would silently drop, where (`page.children[1].animation.tresd.effect`) and what is valid instead. Uses the editor's own validator. Exit code 1 on errors (or warnings with `--strict`). Messages are in Spanish, like the AI guide. Format reference: [`docs/referencia-json.md`](../docs/referencia-json.md). |
+| `check <page.json> [--json] [--strict]` | Validates a page JSON written by hand or by an AI: says what the editor would silently drop, where (`page.children[1].animation.tresd.effect`) and what is valid instead. Uses the editor's own validator. Exit code 1 on errors (or warnings with `--strict`). Messages are in Spanish, like the AI guide. Format reference: [`docs/referencia-json.md`](https://github.com/m3nt41/webedithor/blob/main/docs/referencia-json.md). |
 | `audit <page.json> [--json] [--strict] [--check-external]` | Accessibility, links, heavy assets and basic SEO. Exit code 1 on errors (or on warnings with `--strict`), so it works in CI. |
 | `export <page.json> [-o out.html]` | Writes a single static `.html` using the editor's exporter. |
 | `publish <page.json> [--to static\|github-pages] [--out site]` | Prepares a folder ready to upload. **It does not upload anything**: no network, no tokens. `--list` shows the targets. |
@@ -42,7 +46,7 @@ Every command supports `--help`.
 
 ### From an AI plan to HTML
 
-Save a plan from the [AI guide](../docs/guia-ia.md) as `plan.json`. The command uses the same importer as **Paste plan or JSON** and accepts the current plan 2 format and legacy plan 1.
+Save a plan from the [AI guide](https://github.com/m3nt41/webedithor/blob/main/docs/guia-ia.md) as `plan.json`. The command uses the same importer as **Paste plan or JSON** and accepts the current plan 2 format and legacy plan 1.
 
 ```bash
 webedithor plan plan.json -o page.json --strict
@@ -64,24 +68,36 @@ Open `page.json` with **File › Open JSON** to edit it visually. With no `-o`, 
 
 It audits the page JSON (the source of truth) plus the HTML the editor would export, so it needs no HTML parser. `--check-external` is the only thing in the CLI that touches the network, and it only requests the URLs already in your page.
 
-## The honest part: how projects work today
+## Editing a local project
 
-The editor keeps your page in the browser (`localStorage`) and cannot write to your project folder. So the workflow is:
+The editor autosaves in the browser. To update the project file on disk, save the JSON explicitly.
 
-1. `webedithor dev` → open the editor.
-2. **File › Open JSON** → pick `page.json`, edit visually.
+1. Run `webedithor dev --open` to start the editor.
+2. Drop `page.json` onto the canvas or choose **File › Open JSON**.
 3. **File › Save JSON** → save it back over `page.json`.
 4. `audit`, `export`, `publish` work on that file.
 
-Making `dev` save straight into the folder needs a design decision (a tiny local save endpoint, or the File System Access API, which is Chromium-only). It is listed in the [roadmap](../docs/ROADMAP.md).
+Dropping an HTML file imports supported entrance animations onto matching elements of the current page. Use the original JSON to reopen the entire page.
+
+### Scroll modes
+
+| Page setting | `page.content.smoothScroll` | Wheel behavior |
+|---|---|---|
+| Automatic | Omit the property | Smooth only for pages with a scroll story in desktop Firefox |
+| Native | `false` | Browser default |
+| Smooth | `true` | Smooth on supported desktops with a mouse |
+
+Touch input and reduced motion keep native scrolling. Existing JSON files need no migration. Choose Native or Smooth to override Automatic.
 
 ## Templates
 
 `minimal`, `landing` and `local` are combinations of the editor's blocks with the editor's example text. `local` is a local business (notice bar, photo hero with a quick WhatsApp booking bar, menu, product, rating, locations, closing band) and starts in the Warm style (`calido`: cream, terracotta, rounded, Instrument Serif embedded in the export); `--style editorial|calido` picks the style for any template. Links in the navbar or footer that point to sections a template doesn't include are left as `#`, and `audit` flags them as pending. Templates with real content (SaaS, portfolio...) are planned, not done.
 
+Candela is available in the visual editor served by `dev`. Run `webedithor create --list` for the templates available from the command line.
+
 ## Adding a publish target
 
-Targets are adapters in [`src/adapters/index.js`](src/adapters/index.js): an object with a `summary` and a `prepare({ html, outDir })` that writes files and returns what to do next. Adding Vercel or Netlify config files is a few lines. Anything that talks to a network or needs a token should be an explicit opt-in and discussed first.
+Targets are adapters in [`src/adapters/index.js`](https://github.com/m3nt41/webedithor/blob/main/cli/src/adapters/index.js): an object with a `summary` and a `prepare({ html, outDir })` that writes files and returns what to do next. Adding Vercel or Netlify config files is a few lines. Anything that talks to a network or needs a token should be an explicit opt-in and discussed first.
 
 ## Tests
 
@@ -90,11 +106,11 @@ cd cli
 npm test
 ```
 
-They run the real CLI in temporary folders without dependencies or a browser.
+The tests run the CLI in temporary folders. Set `WEBEDITHOR_TEST_BIN` to the absolute path of an installed `bin/webedithor.js` to test a packed release against the same suite.
 
 ## Releasing (maintainers)
 
-`npm publish` inside `cli/` runs `prepack`, which builds the editor, bundles the CLI into `dist/cli.js` and copies the compiled editor next to it. Your npm account needs 2FA enabled. Check what will ship with `npm pack --dry-run`, and try the tarball in an empty folder before publishing.
+See the [release checklist](https://github.com/m3nt41/webedithor/blob/main/docs/development.md#releasing-the-cli) for when to update the package and how to verify a tarball before publication.
 
 ## Pending
 
@@ -104,4 +120,4 @@ They run the real CLI in temporary folders without dependencies or a browser.
 
 ## License
 
-[MIT](LICENSE) © 2026 m3nt41. Third-party components retain their own licenses. See the [project documentation](../docs/README-completo.md#license).
+[MIT](https://github.com/m3nt41/webedithor/blob/main/LICENSE) © 2026 m3nt41. Third-party components retain their own licenses. See the [project documentation](https://github.com/m3nt41/webedithor/blob/main/docs/README-completo.md#license).

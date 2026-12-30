@@ -76,3 +76,36 @@ The [inline cards](../tools/funciones-inline.mjs) and [interactive components](.
 Run `npm run gen:funciones` followed by `node tests/funciones.mjs`. Serve the site over HTTP to check both languages. The shared [stylesheet](../public/features/catalog.css) and [navigation script](../public/features/catalog.js) are maintained directly. The two index files and the demo directory are generated.
 
 The proposal links use the `kind` and `feature` fields in the [GitHub issue form](../.github/ISSUE_TEMPLATE/feature_request.yml). Changing the field IDs or dropdown choices also requires updating the links and tests.
+
+## Releasing the CLI
+
+Review the npm package when commands, project generation, validation, plan conversion, auditing or exported HTML change. Also review it after visual editor changes. The `dev` command serves a compiled copy of the editor, including its template gallery. Changes confined to the website, catalog, repository README or issue forms can ship independently.
+
+Update the version in [cli/package.json](../cli/package.json), the [changelog](../cli/CHANGELOG.md) and the [npm README](../cli/README.md). From the repository root with dependencies installed, use PowerShell to test the source and the distributable.
+
+```powershell
+npm --prefix cli test
+if ($LASTEXITCODE) { throw 'Source tests failed' }
+$version = (Get-Content -Raw cli/package.json | ConvertFrom-Json).version
+$out = New-Item -ItemType Directory -Force -Path tmp-logs
+Push-Location cli
+try {
+    npm pack --pack-destination $out.FullName
+    if ($LASTEXITCODE) { throw 'Packaging failed' }
+} finally { Pop-Location }
+$package = Join-Path $out.FullName "webedithor-$version.tgz"
+$project = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ("webedithor-" + [guid]::NewGuid()))
+npm install --prefix $project.FullName --offline --ignore-scripts --no-audit --no-fund $package
+if ($LASTEXITCODE) { throw 'Local install failed' }
+$previous = $env:WEBEDITHOR_TEST_BIN
+try {
+    $env:WEBEDITHOR_TEST_BIN = Join-Path $project.FullName 'node_modules/webedithor/bin/webedithor.js'
+    npm --prefix cli test
+    if ($LASTEXITCODE) { throw 'Package tests failed' }
+} finally { $env:WEBEDITHOR_TEST_BIN = $previous }
+npm publish $package --dry-run --access public --tag latest
+```
+
+Inspect the file list and confirm the version before publishing. The temporary installation is separate from the working tree. The second test run exercises the installed entry point and compares the editor served by `dev` with the build produced by `prepack`.
+
+After approval, publish the tested archive with `npm publish $package --access public --tag latest`. Verify the registry with `npm view webedithor@latest version dist.integrity`. If the package contents change, rebuild and retest the archive first.
