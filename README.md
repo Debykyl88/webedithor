@@ -1,55 +1,64 @@
-# WebEdiThor
+<p align="center">
+  <img src="docs/assets/webedithor.svg" width="306" alt="WebEdiThor">
+</p>
 
-**Build an animated landing page in your browser. Export it as one HTML file.**  
-Editá una landing animada desde el navegador y llevate el HTML. Sin cuenta ni instalación. El editor se usa en compu.
+<p align="center">
+  <strong>A visual editor for animated landing pages</strong><br>
+  Design in your browser. Save an editable JSON project. Export a single HTML file.
+</p>
 
-**[Website · Conoce WebEdiThor](https://webedithor.m3nt41.com/)** · [Open the editor · Abrir el editor](https://webedithor.m3nt41.com/editor) · [See a finished page · Ver un ejemplo](https://webedithor.m3nt41.com/home/barva.html) · [Código y uso local](docs/README-completo.md)
+<p align="center">
+  <strong><a href="https://webedithor.m3nt41.com/editor">Open editor</a></strong> &nbsp;·&nbsp;
+  <a href="https://webedithor.m3nt41.com/home/barva.html">Live example</a> &nbsp;·&nbsp;
+  <a href="docs/README-completo.md">Documentation</a> &nbsp;·&nbsp;
+  <a href="cli/README.md">CLI</a> &nbsp;·&nbsp;
+  <a href=".github/CONTRIBUTING.md">Contributing</a> &nbsp;·&nbsp;
+  <a href="README.es.md">Español</a>
+</p>
 
-![WebEdiThor: the layers panel, a landing page on the canvas, and the inspector](docs/assets/editor.jpg)
+![The VOLT landing page in WebEdiThor, with the headline selected on the canvas, layers on the left and typography controls on the right](docs/assets/editor-volt.jpg)
+
+WebEdiThor runs in a desktop browser without an account. Start with a template or a blank page, arrange sections and add motion. Switch to the mobile layout to adjust spacing and typography for smaller screens.
 
 ## Try it in a minute
 
-1. Open the editor and click the headline on the sample page to change it.
-2. Click the **eye icon** to preview the page and see its animations. Press **Esc** to return to the editor.
+1. [Open the editor](https://webedithor.m3nt41.com/editor) and double-click a headline to edit it. To use the design above, download the [VOLT project](docs/assets/arena/experimental.json) and drop the JSON file onto the editor.
+2. Click **Preview** to see the page and its animations. Press **Esc** to return to the editor.
 3. Click **Export HTML** and open the downloaded file in your browser.
 
 The HTML is for publishing. To keep editing the project later, use **File → Save JSON** and reopen that JSON in WebEdiThor.
 
-## Probalo en un minuto
+## Run locally
 
-1. Abrí el editor y cambiá el título de la página de muestra.
-2. Hacé clic en el **ícono del ojo** para ver la página con sus animaciones. Presioná **Esc** para volver al editor.
-3. Elegí **Exportar HTML** y abrí el archivo que descargaste.
+With Node.js 22.12+ and npm, run these commands from the repository root.
 
-El HTML es para publicar. Si querés seguir editando después, usá **Archivo → Guardar JSON** y volvé a abrir ese JSON en el editor.
+```sh
+npm ci
+npm run dev
+```
 
-## WebEdiThor Arena
+For a standalone copy of the editor, run `npm run build` and open `dist/editor.html`. To generate a landing page from an existing project, use the [CLI](cli/README.md).
 
-Armé una competencia donde tres agentes de IA recibieron el mismo briefing para VOLT y entregaron tres landings distintas en JSON editable. La Arena usó la [CLI de WebEdiThor](cli/README.md) para validar cada entrega con `check --strict`, auditarla con `audit` y generar con `export` el HTML que se veía en pantalla.
+```sh
+node cli/bin/webedithor.js check docs/assets/arena/experimental.json --strict
+node cli/bin/webedithor.js export docs/assets/arena/experimental.json -o volt.html
+```
 
-[Ver la ronda completa en YouTube](https://www.youtube.com/watch?v=7h3zCSgOXY4)
+## How it works
 
-[Descubre WebEdiThor ARENA](https://github.com/m3nt41/Arena-WebEdiThor-competition)
+The editor stores a page as a JSON tree. Desktop styles apply by default. Mobile styles override individual properties at 768 px and below. The canvas scales the layout to fit the workspace, so opening a panel leaves the design dimensions intact.
 
-![Podio de la ronda 002 de WebEdiThor Arena, con las portadas de Minimalist, Experimental y Cyberpunk](docs/assets/arena/podio-ronda-002.jpg)
+Preview, the export button and the CLI share one HTML generator. It embeds styles and includes scripts for the interactions the page uses. Images linked by URL still load from their original hosts.
 
-| Puesto | Landing | Puntaje | Proyecto editable |
-| --- | --- | ---: | --- |
-| 🥇 | Experimental · Astra | 97/100 | [JSON de Experimental](docs/assets/arena/experimental.json) |
-| 🥈 | Minimalist | 94/100 | [JSON de Minimalist](docs/assets/arena/minimalist.json) |
-| 🥉 | Cyberpunk | 92/100 | [JSON de Cyberpunk](docs/assets/arena/cyberpunk.json) |
+| Guide | What it covers |
+| --- | --- |
+| [Editor guide](docs/README-completo.md) | Templates, files, layout, animation and publishing |
+| [Architecture](docs/architecture.md) | The page tree, undo history, canvas, preview and export |
+| [Development](docs/development.md) | Local setup, builds, tests and generated files |
+| [JSON reference](docs/referencia-json.md) | Node types, styles and animation options, in Spanish |
 
-Descargá cualquiera de los tres proyectos y abrilo en [WebEdiThor](https://webedithor.m3nt41.com/editor) desde **Archivo → Abrir JSON**.
-
-<details>
-<summary>Ver el JSON de Experimental abierto en WebEdiThor</summary>
-
-![La landing de VOLT de Astra en el lienzo de WebEdiThor, con las capas a la izquierda y las imágenes embebidas a la derecha](docs/assets/arena/astra-en-webedithor.png)
-
-</details>
-
-## Feedback
+## Community
 
 If something gets in the way, [open an issue](https://github.com/m3nt41/webedithor/issues/new/choose) and tell me what you were trying to edit, preview, or export. Reports in English or Spanish are welcome.
 
-[MIT license](LICENSE) · [Technical docs](docs/README-completo.md) · [Command-line tool](cli/README.md)
+[Website](https://webedithor.m3nt41.com/) · [WebEdiThor Arena](https://github.com/m3nt41/Arena-WebEdiThor-competition) · [MIT license](LICENSE)

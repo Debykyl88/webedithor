@@ -104,4 +104,4 @@ They run the real CLI in temporary folders without dependencies or a browser.
 
 ## License
 
-[MIT](LICENSE) © 2026 m3nt41. Third-party components retain their own licenses; see the [project documentation](../docs/README-completo.md#-license).
+[MIT](LICENSE) © 2026 m3nt41. Third-party components retain their own licenses. See the [project documentation](../docs/README-completo.md#license).

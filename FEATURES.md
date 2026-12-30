@@ -123,11 +123,13 @@ Lista oficial de lo que el editor sabe hacer (animaciones primero, estilo Framer
 
 **README y catálogo de funciones**
 
-- [ ] Retomar el rediseño pendiente del README. Revisar la vigencia de las instrucciones y ejemplos, quitar los emojis, mejorar la portada y la navegación, y explicar con claridad la parte técnica del proyecto. Elegir una captura actual que muestre el nuevo lienzo y los controles del editor.
-- [ ] Reducir la presencia de Arena en el README a un único enlace al [repositorio de la competición](https://github.com/m3nt41/Arena-WebEdiThor-competition).
+- [x] Renovar la portada con VOLT y publicar el README en inglés y español, con guías de uso, arquitectura y desarrollo.
+- [x] Reducir la presencia de Arena en el README a un único enlace al [repositorio de la competición](https://github.com/m3nt41/Arena-WebEdiThor-competition).
 - [ ] Recuperar `/funciones` como guía de referencia del editor. Revisar juntos el contenido, los ejemplos y la presentación. Incorporar el enlace como pestaña en la navegación del README cuando el catálogo esté revisado y listo.
 
 **Galería de plantillas**
+
+- [ ] Revisar el diseño y la selección de las plantillas de fábrica después de la renovación del README.
 
 - [ ] **Abrir directamente al pulsar «Usar plantilla».** Evitar la segunda elección entre página nueva y añadir todas las secciones al final. Mantener la protección del trabajo en curso y Deshacer. Valorar si basta con «Mis secciones» para reutilizar partes de otra landing o si conviene dejar la importación completa como acción secundaria.
 
