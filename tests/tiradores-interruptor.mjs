@@ -21,7 +21,7 @@ const pagina = n('page', { name: 'Página', content: { title: 'Mi página' } });
 pagina.children.push(n('section', { name: 'Sec', styles: { padding: '60px 40px' }, children: [
   n('text', { name: 'Etiqueta', content: { text: 'NUEVO' }, styles: { margin: '2px', fontSize: '11px', fontWeight: '700', lineHeight: '14px', width: 'fit-content' } }),
   n('text', { name: 'Etiqueta0', content: { text: 'NUEVO' }, styles: { margin: '0', fontSize: '11px', lineHeight: '14px', width: 'fit-content' } }),
-  n('heading', { name: 'Grande', content: { text: 'Un título bien grande para el caso normal', level: 2 }, styles: { margin: '20px 0', fontSize: '48px', lineHeight: '1.2' } }),
+  n('heading', { name: 'Grande', content: { text: 'Un título bien grande para el caso normal', level: 2 }, styles: { width: 'fit-content', minHeight: '80px', margin: '20px 0', fontSize: '48px', lineHeight: '1.2' } }),
 ] }));
 v(!/tir-/.test(exportHTML(pagina)), 'el export no contiene tiradores (ni "tir-")');
 
@@ -72,7 +72,8 @@ try {
   // el caso normal (elemento grande) sigue pegado al borde: el tirador de arriba está en el borde exterior del margen
   const idG = await seleccionar('Grande');
   const g = await cajas(idG);
-  v(g.hs.length === 4 && Math.abs((g.hs[0].y + g.hs[0].h / 2) - (g.el.y - 20)) <= 1.5, 'elemento grande: el tirador de arriba sigue en el borde exterior del margen (sin cambios)');
+  const escala = await d.executeScript("return +document.querySelector('.stage').dataset.escala");
+  v(g.hs.length === 4 && Math.abs((g.hs[0].y + g.hs[0].h / 2) - (g.el.y - 20 * escala)) <= 1.5, 'elemento grande: el tirador de arriba sigue en el borde exterior del margen (sin cambios)');
 
   // ---- 2. Botón / estado / atajo ----
   const estado = () => d.executeScript(`const b=document.querySelector('#btn-tiradores');return {p:b.getAttribute('aria-pressed'),a:b.classList.contains('activo'),t:b.title}`);

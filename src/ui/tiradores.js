@@ -10,6 +10,7 @@
 // taparse entre sí ni tapar el contenido, y el botón "Margen/Padding" va a un lado en vez de encima.
 // Como esta capa no está en el árbol, no entra al export ni a la Vista previa (iframe) ni recibe los efectos hover/parallax.
 
+import { escalaDe } from '../render/escala.js';
 import { t as tr } from '../i18n/index.js';
 import { getState, subscribe, setEstilosGesto } from '../core/store.js';
 import { effectiveStyles } from '../render/renderer.js';
@@ -35,7 +36,8 @@ export function initTiradores(host, stage) {
   const boton = crear('button', 'tir-modo', { type: 'button' });
   const alto = crear('div', 'tir-alto', { title: tr('tiradores.altoAyuda') });
   alto.textContent = tr('tiradores.alto');
-  const partes = [...sombras, ...manijas, ...etiquetas, boton, alto];
+  const ancho = crear('div', 'tir-ancho');
+  const partes = [...sombras, ...manijas, ...etiquetas, boton, alto, ancho];
   sombras.forEach((s) => (s.hidden = true));
   etiquetas.forEach((e) => (e.hidden = true));
 
@@ -67,8 +69,9 @@ export function initTiradores(host, stage) {
     const cs = getComputedStyle(el);
     const ox = hr.left - host.scrollLeft + host.clientLeft;
     const oy = hr.top - host.scrollTop + host.clientTop;
-    const vals = LADOS.map((l) => px(cs[prop + l]));
-    const borde = LADOS.map((l) => px(cs['border' + l + 'Width']));
+    const k = escalaDe(stage);
+    const vals = LADOS.map((l) => px(cs[prop + l]) * k);
+    const borde = LADOS.map((l) => px(cs['border' + l + 'Width']) * k);
     return { x: r.left - ox, y: r.top - oy, w: r.width, h: r.height, vals, borde };
   }
 
@@ -96,6 +99,30 @@ export function initTiradores(host, stage) {
 
     // Zona de cada lado: padding = banda por dentro del borde; margin = banda por fuera.
     const X = m.x, Y = m.y, W = m.w, H = m.h;
+    const est = effectiveStyles(n, getState().viewMode);
+    const foto = n.type === 'image' && W > 0 && H > 0 && (!est.height || est.height === 'auto') && !n.animation?.tresd;
+    const texto = ['heading', 'text'].includes(n.type) && (!est.width || ['auto', '100%'].includes(est.width));
+    ancho.hidden = !(foto || texto);
+    boton.hidden = !ancho.hidden;
+    manijas.forEach(h => { h.hidden = !ancho.hidden; });
+    if (!ancho.hidden) {
+      const padre = getComputedStyle(el.parentElement);
+      const grid = padre.display.includes('grid');
+      const alinear = grid ? 'justify' : 'align';
+      const propio = getComputedStyle(el)[alinear + 'Self'];
+      const margen = el.style;
+      const fila = padre.display.includes('flex') && padre.flexDirection.startsWith('row');
+      const eje = margen.marginLeft === 'auto' ? (margen.marginRight === 'auto' ? 'center' : 'end')
+        : fila ? padre.justifyContent : propio === 'auto' ? padre[alinear + 'Items'] : propio;
+      const izquierda = eje === 'end' || eje === 'flex-end';
+      ancho.dataset.lado = izquierda ? 'izq' : eje === 'center' ? 'centro' : 'der';
+      ancho.classList.toggle('foto', foto);
+      ancho.title = tr(foto ? 'tiradores.foto' : 'tiradores.ancho');
+      ancho.style.left = (izquierda ? X : X + W) + 'px';
+      ancho.style.top = (foto ? Y + H : Y + H / 2) + 'px';
+      alto.hidden = true;
+      return;
+    }
     const zonas = dentro
       ? [
           { x: X + bl, y: Y + bt, w: W - bl - br, h: t },
@@ -165,7 +192,7 @@ export function initTiradores(host, stage) {
 
   function programar() { if (!pendiente) pendiente = requestAnimationFrame(colocar); }
 
-  iniciarGestos(stage, alto, nodoActual, colocar);
+  iniciarGestos(stage, alto, ancho, nodoActual, colocar);
 
   // ---- Arrastre ----
   manijas.forEach((mz, lado) => {
@@ -211,7 +238,7 @@ export function initTiradores(host, stage) {
     const a = arrastre;
     if (!a) return;
     // Cuánto se movió el mouse en el eje del tirador. Padding: hacia adentro del nodo suma; margin: hacia afuera suma.
-    const eje = a.lado % 2 === 0 ? a.cy - a.y0 : a.cx - a.x0;
+    const eje = (a.lado % 2 === 0 ? a.cy - a.y0 : a.cx - a.x0) / escalaDe(stage);
     const sentido = (a.lado === 0 || a.lado === 3 ? 1 : -1) * (a.prop === 'padding' ? 1 : -1);
     const valor = ajustarValor(a.inicioPx[a.lado] + sentido * eje, { ctrl: a.mods.ctrl });
     const afectados = ladosAfectados(a.lado, { shift: a.mods.shift, alt: a.mods.alt });
@@ -267,6 +294,7 @@ export function initTiradores(host, stage) {
   host.addEventListener('focusout', () => setTimeout(programar, 0));
   new ResizeObserver(programar).observe(host);
   new ResizeObserver(programar).observe(stage);
+  stage.addEventListener('escala', programar);
   addEventListener('resize', programar);
   document.fonts?.ready.then(programar);
   colocar();

@@ -61,9 +61,9 @@ export const MAPA = {
   'src/ui/controles.js': ['controles', 'inspector'],
   'src/ui/fields.js': ['lienzo-quieto', 'controles', 'inspector', 'inspector-niveles', 'inspector-inventario', 'inspector-acordeon', 'inspector-page-plano', 'inspector-page-espaciado'],
   'src/ui/inspector.js': ['contexto', 'reparto', 'este-bloque', 'bloque', 'historias', 'mover', 'cruceta', 'arreglos-auditoria', 'tareas-basicas', 'escena-paso', 'imagen-elemento', 'seo-pagina', 'controles', 'inspector', 'inspector-niveles', 'inspector-inventario', 'inspector-acordeon', 'inspector-page-plano', 'inspector-page-espaciado', 'estilos-pagina', 'marquesina-ui', 'rebote-inspector', 'sliders-arrastre', 'undo-sliders', 'copiar-efectos', 'panel-animacion'],
-  'src/ui/tiradores.js': ['tiradores', 'tiradores-interruptor', 'rebote-inspector'],
-  'src/ui/gestos-lienzo.js': ['tiradores', 'tiradores-interruptor', 'mover', 'cruceta', 'editor-file'],
-  'src/styles/gestos-lienzo.css': ['tiradores', 'tiradores-interruptor', 'mover'],
+  'src/ui/tiradores.js': ['tiradores', 'tiradores-interruptor', 'rebote-inspector', 'lienzo-vw'],
+  'src/ui/gestos-lienzo.js': ['tiradores', 'tiradores-interruptor', 'mover', 'cruceta', 'editor-file', 'lienzo-vw'],
+  'src/styles/gestos-lienzo.css': ['tiradores', 'tiradores-interruptor', 'mover', 'lienzo-vw'],
   'src/ui/tiradores-pref.js': ['tiradores-interruptor'],
   // Modo Esencial / Completo: qué se ofrece en el inspector y en Archivo
   // Contexto del inspector (P1, 2026-12-04): qué grupos se ofrecen según lo que ES la pieza
@@ -147,6 +147,10 @@ export const MAPA = {
   'src/animations/pestanas.js': ['funciones', 'pestanas', 'inspector-inventario', 'validar'],
   // historias al hacer scroll (2026-12-04): se apilan, foto fija y se destapa
   'src/animations/historia.js': ['funciones', 'historias', 'inspector-inventario', 'plan-ia', 'validar', 'xss-import'],
+  'src/render/escala.js': ['lienzo-vw', 'tiradores', 'mover', 'cruceta', 'vistaprevia'],
+  'src/ui/fila-lienzo.js': ['lienzo-vw', 'tiradores', 'mover'],
+  'src/ui/seleccion-lienzo.js': ['lienzo-vw'],
+  'src/ui/lienzo.js': ['lienzo-vw', 'tiradores', 'mover', 'vistaprevia'],
   'src/animations/scrollsuave.js': ['funciones', 'historias', 'lienzo-vw', 'selenium', 'ronda7', 'vistaprevia', 'validar'],
   'src/blocks/scene.js': ['funciones', 'historias', 'escena-paso', 'tema', 'plan-ia', 'plan-ia-ui', 'validar', 'ronda7', 'demo-inicial'],
   'tests/historias.mjs': ['historias'],

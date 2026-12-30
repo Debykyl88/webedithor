@@ -99,7 +99,12 @@ try {
 
   // 6. Mis secciones: guardar la 2.ª sección desde el inspector e insertarla desde Añadir
   await js(`window.prompt = (m, def) => 'Mi ' + def`);
-  await d.findElement(By.css('#preview [data-type=page] > [data-type=section]:nth-child(2)')).click(); await esperar(400);
+  // El centro de la sección puede caer en un hijo. Elegir la sección desde la lista del lienzo.
+  const segunda = await d.findElement(By.css('#preview [data-type=page] > [data-type=section]:nth-child(2)'));
+  await js("arguments[0].scrollIntoView({block:'center'})", segunda);
+  await d.actions({ async: true }).contextClick(segunda).perform();
+  await d.findElement(By.css('.elegir-capa:popover-open button:last-child')).click(); await esperar(400);
+  comprueba(await js("return arguments[0].classList.contains('sel')", segunda), 'queda seleccionada la segunda sección');
   await d.findElement(By.css('#inspector [data-act=mia]')).click(); await esperar(400);
   await d.findElement(By.css('#tab-anadir')).click(); await esperar(300);
   const mias = await js(`return [...document.querySelectorAll('#mis-secciones .mia-usar')].map((b) => b.textContent)`);

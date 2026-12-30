@@ -6,6 +6,7 @@
 // - Dentro de una fila: ← → lo cambia de sitio con su vecino; ↑ ↓ lo pone arriba / al centro / abajo de la fila (align-self).
 // - Dentro de un contenedor que superpone (core/apilar.js): 9 puntos para decir dónde va y dos botones de capa.
 // - Centro: lo deja como estaba antes de moverlo (o, si ya no se sabe, sin margen).
+import { rectDiseno } from '../render/escala.js';
 import { t as tr } from '../i18n/index.js';
 import { getState, setEstilosGesto, setStyles, moveBy } from '../core/store.js';
 import { findNode, findParent } from '../core/tree.js';
@@ -67,14 +68,14 @@ export function initMover(host, { idActual, forzarDibujo }) {
   function medir(n, padre) {
     const e = el(n.id), p = el(padre.id);
     if (!e || !p) return null;
-    const cs = getComputedStyle(p), a = e.getBoundingClientRect(), b = p.getBoundingClientRect();
+    const cs = getComputedStyle(p), a = rectDiseno(e), b = rectDiseno(p);
     const izq = b.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft);
     const der = b.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight);
     let ancho = a.width;
     if (['heading', 'text'].includes(n.type) && !effectiveStyles(n, getState().viewMode).width) { // con `auto` el texto se ajusta a sus letras
       const antes = e.style.width;
       e.style.width = 'max-content';
-      ancho = Math.min(e.getBoundingClientRect().width, a.width);
+      ancho = Math.min(rectDiseno(e).width, a.width);
       e.style.width = antes;
     }
     const grid = /grid/.test(cs.display); // en rejilla, su hueco es la celda: no se sabe desde aquí, se deja probar

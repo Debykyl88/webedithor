@@ -43,7 +43,7 @@ try {
   // «Celda de la cuadrícula» va plegada (fase 3 del panel): se abre al elegir
   const sel = async (nombre) => { await d.executeScript(`document.querySelector('#preview [data-id="${ids[nombre]}"]').dispatchEvent(new MouseEvent('click',{bubbles:true}));document.querySelectorAll('#inspector details.celda-det').forEach((x)=>{x.open=true})`); await esperar(350); };
   // celda que ocupa en el lienzo: [col0, fila0, col1, fila1]
-  const donde = (nombre) => d.executeScript(`const g=document.querySelector('#preview [data-id="${ids.G}"]').getBoundingClientRect(),r=document.querySelector('#preview [data-id="${ids[nombre]}"]').getBoundingClientRect(),w=g.width/4;return [Math.round((r.left-g.left)/w)+1,Math.round((r.top-g.top)/60)+1,Math.round((r.right-g.left)/w),Math.round((r.bottom-g.top)/60)]`);
+  const donde = (nombre) => d.executeScript(`const g=document.querySelector('#preview [data-id="${ids.G}"]').getBoundingClientRect(),r=document.querySelector('#preview [data-id="${ids[nombre]}"]').getBoundingClientRect(),w=g.width/4,h=60*Number(document.querySelector(".stage").dataset.escala);return [Math.round((r.left-g.left)/w)+1,Math.round((r.top-g.top)/h)+1,Math.round((r.right-g.left)/w),Math.round((r.bottom-g.top)/h)]`);
   const celda = async (k, f) => { const e = await d.findElement(By.css(`#inspector [data-celda="${k},${f}"]`)); await d.executeScript(`arguments[0].scrollIntoView({block:'center',behavior:'instant'})`, e); return e; };
   const clicar = async (k, f) => { await (await celda(k, f)).click(); await esperar(350); };
   const js = async (css) => { await d.executeScript(`document.querySelector('#inspector ${css}').click()`); await esperar(350); };
@@ -95,7 +95,7 @@ try {
   await sel('H'); await js('[data-anadir="texto.textTransform"]'); await valor('textTransform', 'uppercase'); igual(await d.executeScript(`return document.querySelector('#preview [data-id="${ids.H}"]').innerText`), 'HOLA MUNDO', 'mayúsculas');
   igual((await nodo('H')).content.text, 'Hola mundo', 'sin cambiar lo escrito');
   await sel('Marco'); await js('[data-anadir="medidas.aspectRatio"]'); await d.executeScript(`const s=document.querySelector('#inspector select[data-ctl-lista="aspectRatio"]');s.value='1 / 1';s.dispatchEvent(new Event('input',{bubbles:true}))`); await esperar(350); // Proporción: lista
-  igual(await d.executeScript(`const r=document.querySelector('#preview [data-id="${ids.Marco}"]').getBoundingClientRect();return [r.width,r.height].map(Math.round)`), [200, 200], 'proporción de un contenedor');
+  igual(await d.executeScript(`const r=document.querySelector('#preview [data-id="${ids.Marco}"]');return [r.offsetWidth,r.offsetHeight]`), [200, 200], 'proporción de un contenedor');
 
   // ---- Export ----
   const html = exportHTML(await guardada());

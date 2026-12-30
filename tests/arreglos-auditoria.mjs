@@ -93,8 +93,8 @@ try {
 
   // ---- F11: página sin color ni letra ----
   { const p = createPage(); delete p.styles.base.color; delete p.styles.base.fontFamily; p.children.push(n('section', { name: 'S', children: [n('text', { name: 'T', content: { text: 'Hola mundo' } })] }));
-    await cargar(p); const leer = `const c=getComputedStyle(e),r=e.getBoundingClientRect();return [c.color,c.fontSize,Math.round(r.height)].join()`;
-    const a = await js(`const e=document.querySelector('#preview p');${leer}`), ancho = await js(`return document.querySelector('#preview p').getBoundingClientRect().width`);
+    await cargar(p); const leer = `const c=getComputedStyle(e);return [c.color,c.fontSize,e.offsetHeight].join()`;
+    const a = await js(`const e=document.querySelector('#preview p');${leer}`), ancho = await js(`return document.querySelector('#preview p').offsetWidth`);
     const f = resolve(DESCARGAS, 'f11.html'); writeFileSync(f, exportHTML(p)); await d.get(pathToFileURL(f).href); await esperar(300); await js(`document.body.style.width=arguments[0]+'px'`, ancho);
     const b = await js(`const e=document.querySelector('p');${leer}`); v(a === b, `F11: sin color ni letra de página, lienzo = export (${a})`); }
 

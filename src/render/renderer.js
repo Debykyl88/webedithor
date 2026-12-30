@@ -35,8 +35,12 @@ export const estadoMenu = { abiertos: new Set() };
 
 /** En el lienzo, `vw` mediría la ventana entera (paneles incluidos) y todo lo hecho con vw saldría gigante: se cambia por el ancho
  *  del lienzo (--lw = 1 % de él, lo pone preview.js). Solo al dibujar: lo guardado y lo exportado no cambian. */
-export const vwDeLienzo = (v) => (typeof v === 'string' && /vw\b/.test(v) && !/url\(|["']/.test(v)
-  ? v.replace(/(?<![\w.#-])([-+]?(?:\d+\.?\d*|\.\d+))[sdl]?vw\b/g, 'calc($1 * var(--lw, 1vw))') : v);
+export function vwDeLienzo(v) {
+  if (typeof v !== 'string' || /url\(|["']/.test(v)) return v;
+  const ancho = /vw\b/.test(v) ? v.replace(/(?<![\w.#-])([-+]?(?:\d+\.?\d*|\.\d+))[sdl]?vw\b/g, 'calc($1 * var(--lw, 1vw))') : v;
+  return /vh\b/.test(ancho)
+    ? ancho.replace(/(?<![\w.#-])([-+]?(?:\d+\.?\d*|\.\d+))([sdl]?vh)\b/g, 'calc($1 * var(--lh, 1$2))') : ancho;
+}
 
 /** Construye el DOM de un nodo y sus hijos (modo edición: todo quieto, sin animaciones, sticky ni texto partido; eso se ve en la Vista previa). */
 export function renderNode(node, viewMode = 'desktop') {
@@ -64,6 +68,7 @@ export function renderNode(node, viewMode = 'desktop') {
 
   if (TIPOS_TEXTO.includes(node.type)) {
     el.textContent = node.content.text ?? '';
+    if (!est.whiteSpace && el.textContent.includes('\n')) el.style.whiteSpace = 'pre-line';
     if (node.type === 'button') el.setAttribute('href', hrefSeguro(node.content.href ?? '#'));
   }
   if (node.type === 'image') {

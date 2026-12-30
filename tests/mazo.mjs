@@ -113,7 +113,7 @@ try {
   await d.executeScript(`const s=document.querySelector('[data-a="mazo.effect"]');s.value='abanico';s.dispatchEvent(new Event('input',{bubbles:true}))`); await esperar(700);
   { let r; walk(JSON.parse(await d.executeScript(`return localStorage.getItem('${LS}')`)), (x) => { if (x.name === 'M') r = x; }); igual([r.animation.mazo.effect, r.animation.mazo.ancho], ['abanico', '320'], 'inspector: se guarda con sus valores'); }
   igual(await d.executeScript(`return [...document.querySelectorAll('[data-a^="mazo."]')].map(s=>s.dataset.a.slice(5)).join()`), 'effect,ancho,rebote,botones', 'inspector: sus opciones');
-  v(await d.executeScript(`const l=[...document.querySelectorAll('#preview [data-id="${ids.M}"]>*')].map(e=>e.getBoundingClientRect().top);return l[1]>l[0]+200`), 'en el lienzo las cartas se ven separadas, para editarlas');
+  v(await d.executeScript(`const l=[...document.querySelectorAll('#preview [data-id="${ids.M}"]>*')].map(e=>e.getBoundingClientRect().top);return l[1]>l[0]+200*Number(document.querySelector(".stage").dataset.escala)`), 'en el lienzo las cartas se ven separadas, para editarlas');
 } finally { await d.quit(); }
 
 for (const [pref, val, que] of [['javascript.enabled', false, 'nojs'], ['ui.prefersReducedMotion', 1, 'quieto']]) {

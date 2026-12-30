@@ -119,5 +119,27 @@ Lista oficial de lo que el editor sabe hacer (animaciones primero, estilo Framer
 - [x] Tiradores de espaciado en el lienzo (Shift, Alt, Ctrl; se apagan con T) y la cruceta y los 9 puntos para colocar (2026-11-15 / 2026-11-16)
 - [x] Catálogo de funciones en la web (`/funciones`), generado del código (2026-12-06)
 
+### Próximas revisiones en orden de prioridad
+
+**README y catálogo de funciones**
+
+- [ ] Retomar el rediseño pendiente del README. Revisar la vigencia de las instrucciones y ejemplos, quitar los emojis, mejorar la portada y la navegación, y explicar con claridad la parte técnica del proyecto. Elegir una captura actual que muestre el nuevo lienzo y los controles del editor.
+- [ ] Reducir la presencia de Arena en el README a un único enlace al [repositorio de la competición](https://github.com/m3nt41/Arena-WebEdiThor-competition).
+- [ ] Recuperar `/funciones` como guía de referencia del editor. Revisar juntos el contenido, los ejemplos y la presentación. Incorporar el enlace como pestaña en la navegación del README cuando el catálogo esté revisado y listo.
+
+**Galería de plantillas**
+
+- [ ] **Abrir directamente al pulsar «Usar plantilla».** Evitar la segunda elección entre página nueva y añadir todas las secciones al final. Mantener la protección del trabajo en curso y Deshacer. Valorar si basta con «Mis secciones» para reutilizar partes de otra landing o si conviene dejar la importación completa como acción secundaria.
+
+### Lienzo y selección
+
+- [x] El lienzo se ajusta al espacio disponible manteniendo las medidas de Vista previa. El control de tamaño alterna entre ajustar y 100 %. Vista previa conserva el modo de escritorio o móvil.
+- [x] Clic derecho para elegir una capa superpuesta, su contenedor o la sección. Las flechas y el ratón resaltan la opción. Esc cierra la lista.
+- [x] Ajuste de ancho para títulos y textos de ancho automático o completo. Esquina proporcional para imágenes de alto automático sin 3D. Los márgenes y el relleno siguen disponibles en el inspector.
+- [x] En una columna compatible, arrastrar un botón sobre «Aquí» para agruparlo con el texto anterior o con otro botón contiguo. En móvil el texto y el botón se apilan. Dos botones permanecen juntos si caben.
+- [ ] Revisar la navegación al 100 % cuando los paneles ocultan parte de la página.
+
+**Referencia anterior al cambio.** Café Barva en Chrome, ventana de 1440 × 900 px, movimiento reducido y fuentes cargadas. En escritorio, la portada ocupó 812 × 720 px en el lienzo y 1440 × 677 px en Vista previa. El título con `6vw` midió 48,72 y 86,4 px respectivamente. En móvil, con 390 px de ancho en ambas vistas, la portada de `82vh` midió 738 y 694 px. El lienzo tomó como referencia los 900 px de la ventana y la vista previa los 846 px del marco. Son medidas para reproducir el problema, no valores a fijar en el código.
+
 ## Heredado (escala o gira texto: no se toca sin preguntar a m3nt41)
 Al aparecer Zoom / Voltear / Rotar sobre texto (también en Animación de texto y en Cascada) · Estados con escala o rotación · Ligado al scroll Crecer / Encoger / Girar · Paso de escena Zoom · Mazo de cartas · Hover Agrandar (con aviso en Firefox).

@@ -91,6 +91,7 @@ export function abrirVistaPrevia() {
       b.setAttribute('aria-pressed', String(on));
     }
   };
+  modo(getState().viewMode === 'mobile');
   capa.querySelector('#vp-desktop').addEventListener('click', () => modo(false));
   capa.querySelector('#vp-mobile').addEventListener('click', () => modo(true));
   capa.querySelector('#vp-reiniciar').addEventListener('click', cargar); // el modo (clase .movil de la capa) no se toca

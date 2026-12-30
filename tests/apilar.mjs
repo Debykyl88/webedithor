@@ -32,7 +32,8 @@ for (const [que, f] of [['marquesina', (s) => { s.type = 'container'; s.content.
 
 const dir = mkdtempSync(join(tmpdir(), 'apilar-'));
 const d = await new Builder().forBrowser('firefox').setFirefoxOptions(opcionesFirefox()).build();
-const MEDIR = `const s=arguments[0],b=s.getBoundingClientRect(),c=getComputedStyle(s),x0=b.left+parseFloat(c.paddingLeft),y0=b.top+parseFloat(c.paddingTop),x1=b.right-parseFloat(c.paddingRight),y1=b.bottom-parseFloat(c.paddingBottom);
+const MEDIR = `const s=arguments[0],b=s.getBoundingClientRect(),c=getComputedStyle(s),k=Number(s.closest('.stage')?.dataset.escala)||1,
+  x0=b.left+k*parseFloat(c.paddingLeft),y0=b.top+k*parseFloat(c.paddingTop),x1=b.right-k*parseFloat(c.paddingRight),y1=b.bottom-k*parseFloat(c.paddingBottom);
   const H=(v,a,z)=>Math.abs(v-a)<=1?0:Math.abs(v-z)<=1?2:Math.abs(v-(a+z)/2)<=1?1:'?';
   return [...s.children].map(e=>{const r=e.getBoundingClientRect();return [H(r.top,y0,y1-r.height),H(r.left,x0,x1-r.width)].join('')});`;
 try {

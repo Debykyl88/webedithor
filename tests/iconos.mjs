@@ -55,7 +55,7 @@ const d = await new Builder().forBrowser('firefox').setFirefoxOptions(opcionesFi
 const $ = (c) => d.findElement(By.css(c));
 const $$ = (c) => d.findElements(By.css(c));
 const js = (code, ...a) => d.executeScript(code, ...a);
-const caja = () => js(`const e=document.querySelector('#preview [data-type="icon"]');const r=e.getBoundingClientRect();return {w:r.width,h:r.height,c:getComputedStyle(e).color,svg:!!e.querySelector('svg'),d:e.querySelector('svg path,svg circle,svg rect')?.getAttribute('d')||'',aria:e.querySelector('svg')?.getAttribute('aria-hidden')}`);
+const caja = () => js(`const e=document.querySelector('#preview [data-type="icon"]');return {w:e.offsetWidth,h:e.offsetHeight,c:getComputedStyle(e).color,svg:!!e.querySelector('svg'),d:e.querySelector('svg path,svg circle,svg rect')?.getAttribute('d')||'',aria:e.querySelector('svg')?.getAttribute('aria-hidden')}`);
 const escribir = async (sel, txt) => { const el = await $(sel); await el.click(); await el.sendKeys(Key.chord(Key.CONTROL, 'a')); await el.sendKeys(Key.BACK_SPACE); await el.sendKeys(txt); };
 try {
   await d.manage().window().setRect({ width: 1400, height: 950 });

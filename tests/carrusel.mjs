@@ -121,7 +121,7 @@ try {
   await d.get(url); await d.executeScript(`localStorage.setItem('editor-landings:pestana','todo');localStorage.setItem('${LS}', arguments[0])`, JSON.stringify(pg)); await d.get(url); await esperar(900);
   const sel = async (nombre) => { await d.executeScript(`document.querySelector('#preview [data-id="${ids[nombre]}"]').dispatchEvent(new MouseEvent('click',{bubbles:true}))`); await esperar(300); };
   const poner = async (k, val) => { await d.executeScript(`const s=document.querySelector('[data-a="carrusel.${k}"]');s.value='${val}';s.dispatchEvent(new Event('input',{bubbles:true}))`); await esperar(500); };
-  const lienzo = () => d.executeScript(`const c=document.querySelector('#preview [data-id="${ids.C}"]'),s=getComputedStyle(c);return [s.display,s.overflowX,c.scrollWidth>c.clientWidth,Math.round(c.clientWidth/c.children[0].getBoundingClientRect().width)]`);
+  const lienzo = () => d.executeScript(`const c=document.querySelector('#preview [data-id="${ids.C}"]'),s=getComputedStyle(c);return [s.display,s.overflowX,c.scrollWidth>c.clientWidth,Math.round(c.clientWidth/c.children[0].offsetWidth)]`);
   await sel('C'); await poner('effect', 'tarjeta'); await poner('asoma', 'no');
   igual(await lienzo(), ['flex', 'auto', true, 3], 'lienzo: una fila con 3 a la vista que se puede desplazar');
   await poner('ver', '2'); igual((await lienzo())[3], 2, 'lienzo: cambia con Se ven a la vez');

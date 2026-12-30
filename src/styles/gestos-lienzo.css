@@ -1,3 +1,5 @@
+.guia-fila { position: fixed; z-index: 250; pointer-events: none; display: grid; place-items: center; overflow: hidden; border-radius: 5px; border: 2px dashed var(--seleccion); background: #071829df; color: white; font: 11px system-ui; }
+.guia-fila.activa { background: var(--seleccion); border-style: solid; color: #071829; }
 .tir-alto {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -16,6 +18,16 @@
 }
 .tir-alto::before { content: "↕ "; }
 .tir-alto:hover { filter: brightness(1.15); }
+.tir-ancho { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; touch-action: none; user-select: none; cursor: ew-resize; width: 11px; height: 25px; background: var(--seleccion); border: 2px solid white; border-radius: 6px; box-shadow: 0 1px 5px #0006; }
+.tir-ancho.foto { width: 14px; height: 14px; border-radius: 4px; cursor: nwse-resize; }
+.tir-ancho.foto[data-lado=izq] { cursor: nesw-resize; }
+.tir-ancho[data-medida]::after { content: attr(data-medida); position: absolute; right: 12px; bottom: 100%; white-space: nowrap; background: var(--panel); color: white; font: 12px system-ui; padding: 3px 6px; border-radius: 5px; pointer-events: none; }
+.marco-lienzo .stage .candidata { outline: 3px dashed var(--seleccion); outline-offset: -3px; }
+.elegir-capa { position: fixed; inset: auto; margin: 0; padding: 5px; width: 220px; max-height: 60vh; overflow: auto; background: var(--panel); color: inherit; border: 1px solid var(--borde); border-radius: 10px; box-shadow: 0 8px 28px #0006; }
+.elegir-capa button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: transparent; color: inherit; border: 0; padding: 7px; border-radius: 5px; font: 13px system-ui; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.elegir-capa button[aria-pressed=true] { color: var(--seleccion); }
+.elegir-capa small { opacity: .75; }
+.elegir-capa button:hover, .elegir-capa button:focus-visible { background: var(--boton); }
 #preview .stage [data-type="button"].sel.movible:not([contenteditable]) { cursor: grab; }
 #preview .stage [data-type="button"].sel.movible:active { cursor: grabbing; }
 #preview .stage .destino-intercambio { outline: 3px dashed var(--seleccion); outline-offset: 2px; }

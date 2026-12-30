@@ -33,9 +33,9 @@ igual(aplicarValor(['auto', null, '2rem', null], [0, 7.4, 32, 3], [0], 12), ['12
 
 // ---- 2. Navegador ----
 const pagina = n('page', { name: 'Página', content: { title: 'Mi página' } });
-const sec = n('section', { name: 'Sec', styles: { padding: '40px 20px 30px' }, children: [
+const sec = n('section', { name: 'Sec', styles: { maxWidth: '740px', margin: '0 auto', padding: '40px 20px 30px' }, children: [
   n('container', { name: 'Cont', styles: { padding: '10px' }, children: [
-    n('heading', { name: 'Tit', content: { text: 'Hola', level: 2 } }),
+    n('heading', { name: 'Tit', styles: { width: 'fit-content' }, content: { text: 'Hola', level: 2 } }),
     n('button', { name: 'Btn', content: { text: 'Pulsa', href: '#' }, styles: { margin: '0 auto' } }),
   ] }),
 ] });
@@ -48,6 +48,7 @@ try {
   await d.get(url);
   await d.executeScript(`localStorage.setItem('editor-landings:pestana','todo'); localStorage.setItem('${LS}', arguments[0])`, JSON.stringify(pagina));
   await d.get(url); await esperar(700);
+  await d.findElement(By.id('zoom-lienzo')).click(); // 1 px de ratón = 1 px de diseño
 
   const guardada = async () => { await esperar(450); return JSON.parse(await d.executeScript(`return localStorage.getItem('${LS}')`)); };
   const nodo = async (nombre) => { let r = null; walk(await guardada(), (x) => { if (x.name === nombre) r = x; }); return r; };
@@ -177,10 +178,11 @@ try {
 
   // Sección con altura adaptable y botón con espacio dentro de una columna flex.
   const prueba = n('page', { children: [n('section', { name: 'Portada', styles: {
-    minHeight: '50vh', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', padding: '40px',
+    maxWidth: '740px', margin: '0 auto', minHeight: '50vh', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', padding: '40px',
   }, children: [n('button', { name: 'Accion', content: { text: 'Ver más', href: '#' }, styles: { padding: '14px 22px' } })] })] });
   await d.executeScript(`localStorage.setItem('${LS}', arguments[0])`, JSON.stringify(prueba));
   await d.get(url); await esperar(600);
+  await d.findElement(By.id('zoom-lienzo')).click(); // 1 px de ratón = 1 px de diseño
   await seleccionar('Portada');
   const inicial = await altoReal();
   await arrastrar('alto', 0, -24);
@@ -197,6 +199,7 @@ try {
   fila.children.push(n('button', { name: 'Segundo', content: { text: 'Otro', href: '#' }, styles: { padding: '14px 22px' } }));
   await d.executeScript(`localStorage.setItem('${LS}', arguments[0])`, JSON.stringify(prueba));
   await d.get(url); await esperar(600);
+  await d.findElement(By.id('zoom-lienzo')).click(); // 1 px de ratón = 1 px de diseño
   await seleccionar('Accion');
   const [uno, dos] = await d.findElements(By.css('#preview [data-type=button]'));
   await d.actions({ async: true }).move({ origin: uno }).press().move({ origin: dos, duration: 150 }).release().perform();

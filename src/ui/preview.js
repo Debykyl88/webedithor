@@ -13,6 +13,8 @@ import { CSS_MENU_EDITOR } from '../core/menumovil.js';
 import { CSS_FILTRO } from '../animations/filtro.js';
 import { CSS_PESTANAS } from '../animations/pestanas.js';
 import { initTiradores } from './tiradores.js';
+import { montarLienzo } from './lienzo.js';
+import { iniciarSeleccion } from './seleccion-lienzo.js';
 import { abrirGaleria } from './galeria.js';
 import { rolesReserva, opcionesDe } from '../core/reserva.js';
 
@@ -33,19 +35,14 @@ export function initPreview(host) {
   // El editor es solo de edición: la página queda quieta (escenas apiladas). Las animaciones se ven en Vista previa.
   const estilo = document.createElement('style');
 
-  // Alto de pantalla del preview: las escenas miden "100svh"; aquí 100svh sería el de la ventana del navegador,
-  // así que se fija el alto real del panel (menos el padding de arriba, donde se pega el sticky) para verse igual que el export.
-  // 1 % del ancho del lienzo, para que los estilos con `vw` se vean como en el export (renderer.js, vwDeLienzo)
-  new ResizeObserver(() => stage.style.setProperty('--lw', `${stage.clientWidth / 100}px`)).observe(stage);
-  const ajustarAlto = () => stage.style.setProperty('--alto-v', Math.max(200, host.clientHeight - 20) + 'px');
-  new ResizeObserver(ajustarAlto).observe(host);
-  ajustarAlto();
+  const ajustar = montarLienzo(host, stage);
 
   function dibujar() {
     // un carrusel desplazado sigue donde estaba al redibujar. Se lee ANTES de tocar nada: leerlo con las fotos ya fuera encogía la página y el scroll saltaba
     const desplazados = [...stage.querySelectorAll('[data-type=container]')].filter((e) => e.scrollLeft).map((e) => [e.dataset.id, e.scrollLeft]);
     const { page, viewMode } = getState();
     stage.classList.toggle('movil', viewMode === 'mobile'); // ancho 390px en vista móvil
+    ajustar(viewMode);
     estilo.textContent = cssPagina(page, { forzar: getState().verEstado, viewMode }) + '\n' + CSS_MENU_EDITOR + '\n' + CSS_FILTRO + '\n' + CSS_PESTANAS; // las barras de la galería con filtro y de las pestañas
     if (viewMode !== 'mobile') estadoMenu.abiertos.clear(); // al volver a escritorio el menú se cierra
     const nuevo = renderNode(page, viewMode);
@@ -156,6 +153,13 @@ export function initPreview(host) {
     el.addEventListener('keydown', alTecla);
   }
 
+  function elegir(el) {
+    desdeLienzo = true;
+    select(el && el.dataset.type !== 'page' ? el.dataset.id : null);
+    desdeLienzo = false;
+  }
+  if ('showPopover' in HTMLElement.prototype) iniciarSeleccion(stage, elegir);
+
   // Clic: selecciona el elemento más profundo bajo el cursor.
   stage.addEventListener('click', (e) => {
     e.preventDefault(); // evita seguir enlaces de los botones
@@ -167,12 +171,7 @@ export function initPreview(host) {
       return;
     }
     if (e.target.isContentEditable) return; // clic dentro del texto que se edita
-    const el = e.target.closest('[data-id]');
-    const id = el?.dataset.id;
-    // Clic en la raíz o en el vacío = deseleccionar
-    desdeLienzo = true;
-    select(id && el.dataset.type !== 'page' ? id : null);
-    desdeLienzo = false;
+    elegir(e.target.closest('[data-id]'));
   });
 
   // Clic en el margen que rodea la página = deseleccionar (solo si también se pulsó ahí: un arrastre que termina fuera no cuenta)

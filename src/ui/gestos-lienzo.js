@@ -1,5 +1,7 @@
 // Previsualizar en el nodo del lienzo. Solo al soltar se escribe en el árbol (un Deshacer).
 import { t } from '../i18n/index.js';
+import { escalaDe, rectDiseno } from '../render/escala.js';
+import { destinoFila } from './fila-lienzo.js';
 import { getState, moveBy, setEstilosGesto } from '../core/store.js';
 import { toast } from './plania.js';
 import { effectiveStyles, vwDeLienzo } from '../render/renderer.js';
@@ -53,7 +55,7 @@ function seccion(n, el) {
 function boton(n, el, inicio) {
   const padre = el.parentElement, cs = getComputedStyle(padre);
   const fila = cs.flexDirection === 'row';
-  const a = el.getBoundingClientRect(), b = padre.getBoundingClientRect();
+  const a = rectDiseno(el), b = rectDiseno(padre);
   const x = a.left - b.left - padre.clientLeft - parseFloat(cs.paddingLeft);
   const y = a.top - b.top - padre.clientTop - parseFloat(cs.paddingTop);
   const ancho = padre.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - a.width;
@@ -64,7 +66,7 @@ function boton(n, el, inicio) {
     if (fila && padre.childElementCount > 1) {
       const vecino = dx > 0 ? el.nextElementSibling : el.previousElementSibling;
       if (vecino?.dataset.type === 'button') {
-        const r = vecino.getBoundingClientRect();
+        const r = rectDiseno(vecino);
         if (inicio + dx >= r.left && inicio + dx <= r.right && a.top + dy < r.bottom && a.bottom + dy > r.top) {
           return { vecino, paso: Math.sign(dx) };
         }
@@ -85,18 +87,49 @@ function boton(n, el, inicio) {
   };
 }
 
-export function iniciarGestos(stage, alto, nodoActual, colocar) {
+// Medir una vez el espacio disponible en la columna o celda y la palabra más larga.
+function dimension(n, el, lado) {
+  const foto = n.type === 'image';
+  const inicial = el.offsetWidth, alto = el.offsetHeight;
+  const antes = el.style.cssText;
+  el.style.width = '100%';
+  const topeFoto = foto ? el.offsetWidth : Infinity;
+  el.style.maxWidth = 'none';
+  const disponible = el.offsetWidth;
+  const limite = Math.min(topeFoto, disponible);
+  if (!foto) el.style.width = 'min-content';
+  const minimo = foto ? 16 : el.offsetWidth;
+  el.style.cssText = antes;
+  const factor = lado === 'izq' ? -1 : lado === 'centro' ? 2 : 1;
+  const pendiente = foto ? alto / inicial : 0;
+  return (dx, dy, ctrl) => {
+    // En fotos proyectar el movimiento sobre la diagonal de la esquina.
+    const delta = (dx * factor + dy * pendiente) / (1 + pendiente ** 2);
+    const paso = ctrl ? 8 : 1;
+    const px = Math.max(Math.min(minimo, inicial), Math.min(limite, Math.round((inicial + delta) / paso) * paso));
+    if (px === inicial || !limite) return;
+    const valores = foto ? { width: (Math.round(px / disponible * 10000) / 100) + '%' } : { maxWidth: px + 'px' };
+    return { valores, borrar: [] };
+  };
+}
+
+export function iniciarGestos(stage, alto, ancho, nodoActual, colocar) {
+  const host = stage.closest('#preview');
   let gesto;
-  function terminar(guardar) {
+  function terminar(guardar, esperarSoltar = false) {
     if (!gesto) return;
-    const { el, antes, cambio, id, vista, control, puntero } = gesto;
+    const { el, antes, cambio, id, vista, control, puntero, fila } = gesto;
+    fila?.guia.remove();
     gesto = null;
     cambio?.vecino?.classList.remove('destino-intercambio');
-    if (control.hasPointerCapture(puntero)) control.releasePointerCapture(puntero);
+    // Con Esc, conservar la captura hasta pointerup evita un clic en el padre al soltar.
+    if (!esperarSoltar && control.hasPointerCapture(puntero)) control.releasePointerCapture(puntero);
     el.style.cssText = antes;
     alto.textContent = t('tiradores.alto');
+    ancho.removeAttribute('data-medida');
     if (guardar && cambio && el.isConnected && nodoActual()?.id === id && getState().viewMode === vista) {
-      if (cambio.vecino) {
+      if (cambio.agrupar) cambio.agrupar();
+      else if (cambio.vecino) {
         moveBy(id, cambio.paso);
         if (vista === 'mobile') toast(t('mover.ordenMovil'));
       } else setEstilosGesto(id, cambio.valores, cambio.borrar, null);
@@ -108,35 +141,47 @@ export function iniciarGestos(stage, alto, nodoActual, colocar) {
     const n = nodoActual();
     if (!n) return;
     const altura = e.currentTarget === alto;
+    const dimensionar = e.currentTarget === ancho;
     const el = stage.querySelector('.sel[data-id]');
     if (!el || el.dataset.id !== n.id || el.isContentEditable) return;
-    if (!altura && (e.pointerType !== 'mouse' || !el.classList.contains('movible') || !el.contains(e.target))) return;
+    if (!altura && !dimensionar && (e.pointerType !== 'mouse' || !el.classList.contains('movible') || !el.contains(e.target))) return;
     e.preventDefault();
-    const control = altura ? alto : el;
+    const control = dimensionar ? ancho : altura ? alto : el;
     control.setPointerCapture(e.pointerId);
     gesto = { control, el, id: n.id, puntero: e.pointerId, vista: getState().viewMode,
-      x: e.clientX, y: e.clientY + stage.parentElement.scrollTop, antes: el.style.cssText, calcular: (altura ? seccion : boton)(n, el, e.clientX) };
+      fila: control === el ? destinoFila(el) : null,
+      x: e.clientX + host.scrollLeft, y: e.clientY + host.scrollTop, antes: el.style.cssText,
+      calcular: dimensionar ? dimension(n, el, ancho.dataset.lado) : altura ? seccion(n, el) : boton(n, el, e.clientX / escalaDe(stage)) };
   }
   alto.addEventListener('pointerdown', comenzar);
+  ancho.addEventListener('pointerdown', comenzar);
   stage.addEventListener('pointerdown', comenzar);
   document.addEventListener('pointermove', e => {
     const g = gesto;
     if (!g || e.pointerId !== g.puntero) return;
-    const dx = Math.round(e.clientX - g.x), dy = Math.round(e.clientY + stage.parentElement.scrollTop - g.y);
+    const k = escalaDe(stage);
+    const dx = e.clientX + host.scrollLeft - g.x, dy = e.clientY + host.scrollTop - g.y;
     g.cambio?.vecino?.classList.remove('destino-intercambio');
-    g.cambio = Math.hypot(dx, dy) < 4 ? null : g.calcular(dx, dy, e.ctrlKey);
     g.el.style.cssText = g.antes;
+    if (Math.hypot(dx, dy) < 4) {
+      g.fila?.guia.remove();
+      g.cambio = null;
+    } else if (g.fila?.encima(e.clientX, e.clientY)) g.cambio = g.fila;
+    else g.cambio = g.calcular(Math.round(dx / k), Math.round(dy / k), e.ctrlKey);
     if (g.cambio?.vecino) g.cambio.vecino.classList.add('destino-intercambio');
     if (g.cambio?.valores) for (const [k, v] of Object.entries(g.cambio.valores)) g.el.style[k] = vwDeLienzo(v);
     if (g.control === alto) alto.textContent = g.el.offsetHeight + ' px';
+    if (g.control === ancho) ancho.dataset.medida = g.el.offsetWidth + ' px';
     colocar();
   });
   for (const tipo of ['pointerup', 'pointercancel', 'lostpointercapture']) {
     document.addEventListener(tipo, e => { if (gesto?.puntero === e.pointerId) terminar(tipo === 'pointerup'); });
   }
   document.addEventListener('keydown', e => {
-    if (gesto && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); terminar(false); }
+    if (gesto && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); terminar(false, true); }
   }, true);
   window.addEventListener('blur', () => terminar(false));
+  host.addEventListener('scroll', () => { if (gesto?.fila) terminar(false); });
+  stage.addEventListener('escala', () => { if (gesto?.fila) terminar(false); });
   alCambiarTiradores(() => terminar(false));
 }

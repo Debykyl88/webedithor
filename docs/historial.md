@@ -594,3 +594,43 @@ Se amplió `tests/xss-import.mjs` para comparar «Abrir JSON» con soltar el mis
 
 **Medición.** En Chrome se probó subir y bajar 24 px en Manifiesto, portada y Carta de Barva y en Las salsas, portada y Preguntas de Candela. En los doce recorridos el borde y el nuevo control acompañaron al ratón. También se comprobó cancelar y deshacer el intercambio de los enlaces de Barva.
 En la primera ronda de `test:cambios` pasaron 11 de 12 grupos. Firefox detectó un desfase de 1 px al reducir una portada de 50vh con una ventana de alto impar. Se corrigió el redondeo de la medida inicial y se completó el intercambio de botones. El build final y los seis grupos directamente afectados pasaron sin omisiones (tiradores, tiradores-interruptor, rebote-inspector, mover, cruceta y editor-file). No se repitió la suite completa.
+
+## Lienzo a escala · primera prueba local
+
+**Objetivo.** Conservar la distribución de Vista previa aunque los paneles dejen menos espacio. Inicialmente se probó por separado. La integración final está documentada al cierre de esta etapa.
+
+El escritorio toma el ancho de la ventana (mínimo de escritorio de 769 px) y el móvil usa 390 px. El alto de referencia descuenta la barra. El botón junto a los modos indica ancho, alto y escala. Permite alternar entre ajustar y 100 % si hace falta reducir la página. Vista previa se abre en el mismo modo. El lienzo sigue estático y respeta los saltos de línea explícitos.
+
+La escala visual se aplica al contenido. Los controles permanecen fuera y los gestos convierten el desplazamiento a píxeles de diseño. El zoom solo existe en la interfaz. El formato JSON y el exportador se conservan. La selección de elementos anidados y los nuevos tiradores por tipo siguen pendientes en `FEATURES.md`.
+
+**Medidas de Chrome con ventana de 1440 × 900.** La portada de Barva midió 1440 × 677 en ambas vistas y el título 86,4 px. En móvil la portada midió 390 × 694. En Candela el título de escritorio conservó los dos renglones en 447 px. También se compararon las portadas a 1280 px. Con Barva al 56,39 %, arrastrar el borde inferior 40 px cambió 71 px de diseño. El control se desplazó 40,03 px. Se probó intercambiar enlaces de la barra, cancelar y deshacer. Las mediciones de Chrome se hicieron sin recursos de red.
+
+**Regresión.** `tests/lienzo-vw.mjs` conserva las verificaciones del editor normal y compila el experimento en `tests/out/lienzo`. Compara ambas portadas con el iframe en Firefox, alterna el zoom y verifica el gesto de altura y Deshacer. La comparación del HTML de referencia de Candela normaliza los finales de línea CRLF que introduce Git en Windows.
+
+**Resultado.** `npm run test:todo` completó los 83 grupos sin fallos ni omisiones. El grupo de lienzo pasó sus 21 comprobaciones.
+
+## Selección y tiradores por elemento · segunda prueba local
+
+Se probó con la misma compilación independiente. El control del 100 % queda como en la primera prueba.
+
+- Clic derecho sobre el lienzo abre una lista de capas bajo el puntero, incluidos los elementos superpuestos y sus contenedores. El ratón o las flechas resaltan el candidato. Esc cierra la lista. El doble clic mantiene la edición directa. En Firefox se conserva la lista al soltar el botón derecho mediante un popover de cierre manual.
+- En textos de ancho automático o del 100 %, el tirador lateral cambia `maxWidth` y permite que las líneas se redistribuyan. La esquina de las imágenes con alto automático cambia el ancho en porcentaje. Se excluyen las fotos con efecto 3D. Los elementos con dimensiones incompatibles mantienen sus tiradores de espaciado. El inspector conserva margen y relleno. Ctrl ajusta a 8 px, Esc cancela y Deshacer revierte el gesto completo.
+- En escritorio, seleccionar «tostado en Escalante» y añadir un botón desde Añadir. Al arrastrarlo, soltar sobre la guía «Aquí». Solo se ofrece para un botón inmediatamente después de un texto o título, en una columna compatible, sin márgenes ni animación del padre y con sitio para ambos. La fila flex conserva los dos nodos en orden, permite que el botón baje si falta espacio y los apila en móvil. El único cambio de estructura se hace al soltar sobre la guía mediante `mutate`.
+
+**Pruebas en Chrome con Playwright.** Se seleccionó la capa de atrás en dos textos superpuestos sin modificar el JSON. Se comprobó la edición directa, el ajuste de ancho solo en móvil, la proporción de la foto de Carta y la cancelación con Esc. En Barva se comprobó la fila en escritorio y el apilado en móvil tanto en el lienzo como en Vista previa. Con texto largo sin hueco no apareció la guía. Deshacer recuperó el JSON anterior a la agrupación.
+
+**Resultado.** Pasaron los 83 grupos de la suite completa. Tras los ajustes de la guía, la selección y Esc, se recompiló el editor y se repitieron los siete grupos afectados con `test:cambios`. Pasaron todos, sin omisiones. El grupo `lienzo-vw` cubre 31 comprobaciones en total.
+
+## Botones contiguos en el lienzo experimental
+
+En la columna Introducción de Pulso, añadir dos botones, seleccionar el inferior y arrastrarlo sobre «Aquí» a la derecha del superior. El que se arrastra queda a la derecha. Si el primero carece de destino anterior compatible también se puede arrastrar sobre el segundo. La agrupación conserva los nodos y se deshace en un paso.
+
+La fila usa 12 px de separación como Acciones en Pulso. En móvil los botones permanecen juntos mientras quepan y saltan de línea si falta espacio. La guía requiere dos elementos consecutivos sin márgenes en la misma columna compatible, en escritorio. Texto y botón conservan su separación de 16 px y su apilado móvil.
+
+En Chrome se probaron ambos sentidos de arrastre, Deshacer y el salto de línea con etiquetas largas. Se añadió la prueba de Pulso en escritorio y móvil a `tests/lienzo-vw.mjs` (33 comprobaciones).
+
+## Integración del lienzo en el editor y la demo
+
+Tras la prueba manual se retiró el interruptor experimental. El editor de escritorio y la demo web usan el mismo lienzo por defecto. El zoom al 100 % queda disponible y su navegación está pendiente de revisión. El exportador no cambia.
+
+Se comprobó la demo de Pulso en Chrome y se ejecutó `npm run test:todo` sobre la compilación normal. Pasaron 79 grupos y fallaron cuatro, sin omisiones. Se corrigieron las mediciones que mezclaban tamaño visual y de diseño en carrusel, texto e iconos. En plantillas se elige la sección con el menú de capas y se verifica su identidad antes de guardarla. Los cuatro grupos pasaron al repetirlos individualmente (54, 39, 36 y 37 comprobaciones).
