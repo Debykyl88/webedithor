@@ -4,13 +4,26 @@ Thanks for looking! This is a small project with a clear shape, so a few minutes
 
 Issues and PRs can be written in **English or Spanish**.
 
-## Ways to help
+## Find something to work on
 
-- 🐞 **Report a bug**: use the bug template. Say which browser you saw it in (Firefox and Chrome behave differently here) and, if you can, attach the page JSON (**Save JSON**).
+- Start with the [good first issues](https://github.com/m3nt41/webedithor/contribute) if you're new to WebEdiThor. Each one has a small scope, files to start from and steps to check your change.
+- Browse [help wanted](https://github.com/m3nt41/webedithor/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22help%20wanted%22) for tasks that need more technical experience.
+- Check the issue for a linked PR or a comment about work in progress. If you're taking it on, a short comment helps others see it's being worked on. Ask in the issue if the scope or reproduction steps are unclear.
+
+## Reproduce or report a bug
+
+Check the [existing issues](https://github.com/m3nt41/webedithor/issues?q=is%3Aissue) first. If you find a match, add any new reproduction details there. For a new bug, use the [bug report form](https://github.com/m3nt41/webedithor/issues/new?template=bug_report.yml) and include the steps, what happened and what you expected.
+
+- For an editor bug, say whether it happens in the canvas, Preview, the standalone editor or the exported landing page. Include the browser version and the commit or build you tested. If you have a local checkout, check whether it also happens on `main`. Use **File → Save JSON** to share a small example when the bug depends on a page, and remove private content before attaching it.
+- For a CLI bug, include the exact command, CLI and Node.js versions, and the relevant output. Attach a small input file if it helps reproduce the problem. If the form asks for a browser version, enter `CLI only`.
+- For security issues, use the private reporting route in the [security policy](SECURITY.md).
+
+## Other ways to help
+
 - **Suggest a feature** through the [catalog](https://webedithor.m3nt41.com/features). Choose **Suggest an improvement** on an existing feature or **Suggest a feature** in the sidebar. [Check existing requests](https://github.com/m3nt41/webedithor/issues?q=is%3Aissue%20label%3Aenhancement) before opening a new one. The maintainer curates [`FEATURES.md`](../FEATURES.md) and discusses scope changes before implementation.
-- 🧱 **Add a block variant**: the easiest contribution. See [Adding things](#adding-things).
-- 🎬 **Add or improve an animation**: one module per animation in `src/animations/`.
-- 📝 **Docs, translations and tests** are always welcome.
+- **Add a block variant.** See [Adding things](#adding-things).
+- **Add or improve an animation.** There's one module per animation in `src/animations/`.
+- **Improve docs, translations or tests.**
 
 ## How we review proposals
 
@@ -20,6 +33,8 @@ When reviewing a suggestion, we check whether an existing option could cover the
 
 Requires Node.js 20.19+ (or 22.12+).
 
+If you plan to submit a change and don't have write access, [fork WebEdiThor](https://github.com/m3nt41/webedithor/fork) and use your fork's clone URL in the first command.
+
 ```bash
 git clone https://github.com/m3nt41/webedithor.git
 cd webedithor
@@ -28,6 +43,8 @@ npm run dev          # http://localhost:5173
 ```
 
 `npm run build` produces `dist/editor.html`, a standalone editor. Several tests use that build.
+
+Use the address printed by `npm run dev` for canvas, inspector and Preview changes. If an issue affects the standalone editor, open `dist/editor.html` after building. If it affects a published landing page, export and open the HTML. To compare it with Preview, use the same project JSON and viewport width. The [development guide](../docs/development.md) shows how to check and export a JSON project with the CLI.
 
 ## Project rules (the short version)
 
@@ -73,11 +90,11 @@ There is no linter or TypeScript setup; please match the style of the surroundin
 
 ## Pull requests
 
-1. Branch from `main`; one focused change per PR.
-2. Describe *what* changed and *why*, and how you checked it (which tests, which browser).
-3. Include a screenshot or GIF for anything visual.
-4. Update `FEATURES.md` only if the maintainer asked, otherwise mention it in the PR and we'll sort it out.
-5. Be patient: this is maintained by one person.
+1. Branch from `main`, keep the PR focused on one change and target `m3nt41/webedithor:main`.
+2. Link the issue in the PR description. If the PR resolves it, use `Fixes #123` with the issue number so GitHub closes it when the PR merges into `main`.
+3. Describe what changed and how you checked it. For a bug fix, rerun the same reproduction steps on your branch and report the result. Include the commands and browser you used, and mention any check you were unable to run.
+4. Include a screenshot or GIF for a visual change.
+5. Update `FEATURES.md` only if the maintainer asked. You can mention a suggested update in the PR.
 
 ## About the AI context files
 
