@@ -259,6 +259,21 @@ test('audit: reconoce anclas codificadas y conserva el enlace original en los er
   } finally { limpiar(d); }
 });
 
+test('audit: no usa como destino anclas que el exportador omite', () => {
+  const d = carpeta();
+  try {
+    const f = join(d, 'anclas.json');
+    const seccion = nodo('section', { content: { anchor: 'my.section' }, children: [
+      nodo('button', { content: { text: 'Ir', href: '#my%2Esection' } }),
+    ] });
+    writeFileSync(f, JSON.stringify({ app: 'editor-landings', version: 1, page: nodo('page', { children: [seccion] }) }));
+    const result = run(['audit', f, '--json']);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    const finding = JSON.parse(result.stdout).findings.find((x) => x.rule === 'anchor-broken');
+    assert.ok(finding?.message.includes('#my%2Esection'));
+  } finally { limpiar(d); }
+});
+
 test('audit: la meta description, el Open Graph y el idioma del editor se reconocen', () => {
   const d = carpeta();
   try {

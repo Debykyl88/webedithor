@@ -3,6 +3,7 @@
 // Cada comprobación devuelve hallazgos { level: 'error'|'warn'|'info', area, rule, message }.
 import { Buffer } from 'node:buffer';
 import { rolesReserva } from '../../../src/core/reserva.js';
+import { anchorValido } from '../../../src/core/tree.js';
 
 const KB = 1024;
 export const LIMITES = {
@@ -120,7 +121,7 @@ export function checkEnlaces(page) {
   const anclas = new Map();
   recorrer(page, (n) => {
     const a = n.content?.anchor;
-    if (a) anclas.set(a, (anclas.get(a) ?? 0) + 1);
+    if (anchorValido(a)) anclas.set(a, (anclas.get(a) ?? 0) + 1);
   });
   for (const [a, veces] of anclas) if (veces > 1) add('error', 'anchor-duplicate', `Anchor "#${a}" is used by ${veces} elements`);
 
